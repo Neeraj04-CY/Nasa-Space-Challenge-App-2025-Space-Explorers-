@@ -1,0 +1,881 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mars Clock - Space Explorers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+    
+    <style>
+        /* Mars Clock Specific Styles */
+        .mars-clock-container {
+            background: linear-gradient(135deg, #2c1810, #8b4513);
+            border-radius: 20px;
+            padding: 30px;
+            text-align: center;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            transition: all 0.5s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .mars-clock-container::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: rotate 20s linear infinite;
+            pointer-events: none;
+        }
+        
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .mars-clock-container.night {
+            background: linear-gradient(135deg, #0a0a2e, #16213e);
+        }
+        
+        .mars-clock-container.dawn {
+            background: linear-gradient(135deg, #8b4513, #cd853f);
+        }
+        
+        .mars-clock-container.day {
+            background: linear-gradient(135deg, #cd853f, #daa520);
+        }
+        
+        .mars-clock-container.dusk {
+            background: linear-gradient(135deg, #8b4513, #2c1810);
+        }
+        
+        .mars-time {
+            font-family: 'Fredoka', cursive;
+            font-size: 48px;
+            color: #fff;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+        }
+        
+        .earth-time {
+            font-size: 18px;
+            color: #ddd;
+            margin: 5px 0;
+        }
+        
+        .sol-info {
+            font-size: 16px;
+            color: #ccc;
+            margin: 10px 0;
+        }
+        
+        .mars-clock-container:hover {
+            transform: scale(1.02);
+            cursor: pointer;
+        }
+        
+        /* Sol Report Modal */
+        .sol-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 30;
+            display: none;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .sol-modal.active {
+            display: flex;
+        }
+        
+        .sol-modal-content {
+            background: #0f1430;
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            position: relative;
+        }
+        
+        .sol-modal-close {
+            position: absolute;
+            top: 15px;
+            right: 15px;
+            background: none;
+            border: none;
+            color: #ccc;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .sol-report-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .sol-number {
+            font-family: 'Fredoka', cursive;
+            font-size: 32px;
+            color: var(--brand);
+            margin-bottom: 10px;
+        }
+        
+        .sol-date {
+            color: var(--muted);
+            font-size: 16px;
+        }
+        
+        .sol-activities {
+            background: #1b2a52;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .activity-item {
+            display: flex;
+            align-items: center;
+            margin: 15px 0;
+            padding: 10px;
+            background: #0f1430;
+            border-radius: 8px;
+        }
+        
+        .activity-icon {
+            font-size: 24px;
+            margin-right: 15px;
+        }
+        
+        .activity-text {
+            flex: 1;
+        }
+        
+        .activity-title {
+            font-weight: 600;
+            color: var(--text);
+            margin-bottom: 5px;
+        }
+        
+        .activity-description {
+            color: var(--muted);
+            font-size: 14px;
+        }
+        
+        /* Mars Facts Section */
+        .mars-facts {
+            background: #0f1430;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .fact-item {
+            display: flex;
+            justify-content: space-between;
+            margin: 10px 0;
+            padding: 8px 0;
+            border-bottom: 1px solid #1b2a52;
+        }
+        
+        .fact-label {
+            color: var(--muted);
+        }
+        
+        .fact-value {
+            color: var(--text);
+            font-weight: 600;
+        }
+        
+        /* Educational Content */
+        .educational-content {
+            background: #1b2a52;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+        }
+        
+        .educational-title {
+            font-family: 'Fredoka', cursive;
+            font-size: 20px;
+            color: var(--brand);
+            margin-bottom: 15px;
+        }
+        
+        .educational-text {
+            color: var(--muted);
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+        
+        /* Interactive Mini-Games */
+        .mini-games {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin: 20px 0;
+        }
+        
+        .mini-game {
+            background: #1b2a52;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+        }
+        
+        .mini-game:hover {
+            transform: translateY(-5px);
+            border-color: var(--brand);
+            box-shadow: 0 10px 25px rgba(106, 224, 255, 0.3);
+        }
+        
+        .mini-game-icon {
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .mini-game-title {
+            font-family: 'Fredoka', cursive;
+            font-size: 16px;
+            color: var(--text);
+            margin-bottom: 8px;
+        }
+        
+        .mini-game-desc {
+            font-size: 12px;
+            color: var(--muted);
+        }
+        
+        /* Rover Control Game */
+        .rover-control {
+            background: #0f1430;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .rover-control.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .rover-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 5px;
+            margin: 15px 0;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        .rover-cell {
+            width: 50px;
+            height: 50px;
+            background: #2a355f;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .rover-cell:hover {
+            background: #4961a8;
+            transform: scale(1.1);
+        }
+        
+        .rover-cell.rover {
+            background: var(--brand);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .rover-cell.target {
+            background: var(--good);
+        }
+        
+        .rover-cell.obstacle {
+            background: var(--bad);
+        }
+        
+        /* Mars Weather Game */
+        .weather-game {
+            background: #0f1430;
+            border-radius: 12px;
+            padding: 20px;
+            margin: 20px 0;
+            display: none;
+        }
+        
+        .weather-game.active {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        .weather-controls {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 15px 0;
+        }
+        
+        .weather-btn {
+            background: #4961a8;
+            border: none;
+            color: white;
+            padding: 10px 15px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .weather-btn:hover {
+            background: var(--brand);
+            transform: scale(1.05);
+        }
+        
+        .weather-display {
+            background: #1b2a52;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+        
+        .weather-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: var(--brand);
+        }
+        
+        /* Particle Effects */
+        .particles {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+        }
+        
+        .particle {
+            position: absolute;
+            width: 4px;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.6);
+            border-radius: 50%;
+            animation: float 6s infinite linear;
+        }
+        
+        @keyframes float {
+            0% {
+                transform: translateY(100vh) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 1;
+            }
+            90% {
+                opacity: 1;
+            }
+            100% {
+                transform: translateY(-100px) rotate(360deg);
+                opacity: 0;
+            }
+        }
+        
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .mars-time {
+                font-size: 36px;
+            }
+            
+            .sol-modal-content {
+                padding: 20px;
+                margin: 20px;
+            }
+            
+            .mini-games {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .rover-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header" role="banner">
+        <a class="logo" href="index.html" aria-label="Back to home">⬅️ Space Explorers</a>
+        <div class="crumbs">Game • Mars Clock</div>
+        <button id="sound-toggle" class="btn" aria-pressed="false" aria-label="Toggle sounds">🔈 Sound</button>
+    </header>
+
+    <main class="container" tabindex="-1">
+        <div class="page-header">
+            <h2 class="logo">🕐 Mars Clock (LMST)</h2>
+            <button class="btn" onclick="refreshMarsData()">🔄 Refresh</button>
+        </div>
+
+        <!-- Mars Clock Display -->
+        <div class="mars-clock-container" id="marsClock" onclick="showSolReport()">
+            <div class="particles" id="particles"></div>
+            <h3 style="color: #fff; margin-bottom: 20px;">🪐 Current Mars Time</h3>
+            <div class="mars-time" id="marsTime">Loading...</div>
+            <div class="earth-time" id="earthTime">Earth Time: Loading...</div>
+            <div class="sol-info" id="solInfo">Sol: Loading...</div>
+            <p style="color: #ccc; font-size: 14px; margin-top: 15px;">Click to see today's rover activities!</p>
+        </div>
+
+        <!-- Interactive Mini-Games -->
+        <div class="mini-games">
+            <div class="mini-game" onclick="startRoverGame()">
+                <span class="mini-game-icon">🤖</span>
+                <div class="mini-game-title">Rover Control</div>
+                <div class="mini-game-desc">Navigate the Mars rover to collect samples!</div>
+            </div>
+            <div class="mini-game" onclick="startWeatherGame()">
+                <span class="mini-game-icon">🌡️</span>
+                <div class="mini-game-title">Weather Station</div>
+                <div class="mini-game-desc">Monitor Mars weather conditions!</div>
+            </div>
+            <div class="mini-game" onclick="startDustStorm()">
+                <span class="mini-game-icon">🌪️</span>
+                <div class="mini-game-title">Dust Storm</div>
+                <div class="mini-game-desc">Survive a Martian dust storm!</div>
+            </div>
+            <div class="mini-game" onclick="startSolarPanel()">
+                <span class="mini-game-icon">☀️</span>
+                <div class="mini-game-title">Solar Power</div>
+                <div class="mini-game-desc">Optimize solar panel energy!</div>
+            </div>
+        </div>
+
+        <!-- Rover Control Game -->
+        <div class="rover-control" id="roverGame">
+            <h3 style="color: var(--brand); text-align: center; margin-bottom: 15px;">🤖 Rover Navigation Challenge</h3>
+            <p style="text-align: center; color: var(--muted); margin-bottom: 15px;">Click cells to move the rover to the green target!</p>
+            <div class="rover-grid" id="roverGrid"></div>
+            <div style="text-align: center; margin-top: 15px;">
+                <button class="btn" onclick="resetRoverGame()">🔄 Reset</button>
+                <button class="btn" onclick="closeRoverGame()">❌ Close</button>
+            </div>
+        </div>
+
+        <!-- Weather Game -->
+        <div class="weather-game" id="weatherGame">
+            <h3 style="color: var(--brand); text-align: center; margin-bottom: 15px;">🌡️ Mars Weather Station</h3>
+            <div class="weather-controls">
+                <button class="weather-btn" onclick="checkTemperature()">🌡️ Temperature</button>
+                <button class="weather-btn" onclick="checkPressure()">📊 Pressure</button>
+                <button class="weather-btn" onclick="checkWind()">💨 Wind</button>
+            </div>
+            <div class="weather-display" id="weatherDisplay">
+                <div id="weatherValue" class="weather-value">Click a button above!</div>
+                <div id="weatherDesc" style="color: var(--muted); margin-top: 10px;">Select a weather parameter to monitor</div>
+            </div>
+            <div style="text-align: center; margin-top: 15px;">
+                <button class="btn" onclick="closeWeatherGame()">❌ Close</button>
+            </div>
+        </div>
+
+        <!-- Mars Facts Section -->
+        <div class="mars-facts">
+            <h3 style="color: var(--brand); margin-bottom: 15px;">📊 Mars Facts</h3>
+            <div class="fact-item">
+                <span class="fact-label">Mars Day Length:</span>
+                <span class="fact-value">24 hours 37 minutes</span>
+            </div>
+            <div class="fact-item">
+                <span class="fact-label">Mars Year Length:</span>
+                <span class="fact-value">687 Earth days</span>
+            </div>
+            <div class="fact-item">
+                <span class="fact-label">Distance from Sun:</span>
+                <span class="fact-value">1.52 AU</span>
+            </div>
+            <div class="fact-item">
+                <span class="fact-label">Gravity:</span>
+                <span class="fact-value">38% of Earth's</span>
+            </div>
+        </div>
+
+        <!-- Educational Content -->
+        <div class="educational-content">
+            <div class="educational-title">🧠 Learning About Martian Time</div>
+            <div class="educational-text">
+                <strong>What is LMST?</strong><br>
+                Local Mean Solar Time (LMST) is the time system used on Mars. Unlike Earth's 24-hour day, a Martian day (called a "sol") lasts 24 hours and 37 minutes.
+            </div>
+            <div class="educational-text">
+                <strong>Why is this important?</strong><br>
+                NASA rovers like Curiosity and Perseverance operate on Mars time to maximize their scientific work during optimal lighting conditions.
+            </div>
+            <div class="educational-text">
+                <strong>Time Zones on Mars:</strong><br>
+                Mars has time zones just like Earth! The rover's location determines which time zone it operates in.
+            </div>
+        </div>
+
+        <!-- Controls -->
+        <div style="text-align: center; margin: 30px 0;">
+            <button class="btn primary" onclick="showSolReport()">📋 View Today's Sol Report</button>
+            <button class="btn" onclick="explainMarsTime()">🎓 Learn More</button>
+        </div>
+    </main>
+
+    <!-- Sol Report Modal -->
+    <div class="sol-modal" id="solModal">
+        <div class="sol-modal-content">
+            <button class="sol-modal-close" onclick="closeSolReport()">&times;</button>
+            
+            <div class="sol-report-header">
+                <div class="sol-number" id="solNumber">Sol 0</div>
+                <div class="sol-date" id="solDate">Loading...</div>
+            </div>
+
+            <div class="sol-activities">
+                <h4 style="color: var(--brand); margin-bottom: 15px;">🚀 Today's Activities</h4>
+                <div id="solActivities">
+                    <div class="activity-item">
+                        <div class="activity-icon">🛰️</div>
+                        <div class="activity-text">
+                            <div class="activity-title">Mission Planning</div>
+                            <div class="activity-description">Ground team plans today's scientific objectives</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">🔬</div>
+                        <div class="activity-text">
+                            <div class="activity-title">Scientific Analysis</div>
+                            <div class="activity-description">Rover analyzes rock samples and soil composition</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">📸</div>
+                        <div class="activity-text">
+                            <div class="activity-title">Imaging</div>
+                            <div class="activity-description">Captures high-resolution images of Martian terrain</div>
+                        </div>
+                    </div>
+                    <div class="activity-item">
+                        <div class="activity-icon">🌡️</div>
+                        <div class="activity-text">
+                            <div class="activity-title">Weather Monitoring</div>
+                            <div class="activity-description">Records temperature, pressure, and atmospheric data</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="educational-content">
+                <div class="educational-title">🎯 Mission Status</div>
+                <div class="educational-text">
+                    <strong>Rover Health:</strong> All systems operational<br>
+                    <strong>Power Level:</strong> 85% (Solar panels functioning well)<br>
+                    <strong>Distance Traveled:</strong> 28.5 km total<br>
+                    <strong>Next Objective:</strong> Continue geological survey of current area
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="site-footer" role="contentinfo">
+        <p>Tip: A Martian sol is about 40 minutes longer than an Earth day!</p>
+    </footer>
+
+    <script src="scripts/main.js" defer></script>
+    <script>
+        // Mars Clock Implementation
+        let marsClockInterval;
+        let currentSol = 0;
+        let roverLongitude = -4.5898; // Curiosity's approximate longitude
+        
+        // Mini-Game Variables
+        let roverPosition = 0;
+        let targetPosition = 12;
+        let obstacles = [3, 7, 18, 22];
+        let gameScore = 0;
+
+        // Mars time calculation constants
+        const MARS_SOL_LENGTH = 24 * 60 + 37; // 24 hours 37 minutes in minutes
+        const EARTH_DAY_LENGTH = 24 * 60; // 24 hours in minutes
+        const MARS_EPOCH = new Date('2012-08-06T05:17:57Z'); // Curiosity landing time
+
+        function calculateMarsTime() {
+            const now = new Date();
+            const timeSinceEpoch = now - MARS_EPOCH;
+            
+            // Calculate sol number
+            const earthDaysSinceEpoch = timeSinceEpoch / (1000 * 60 * 60 * 24);
+            const marsSolsSinceEpoch = earthDaysSinceEpoch * (EARTH_DAY_LENGTH / MARS_SOL_LENGTH);
+            currentSol = Math.floor(marsSolsSinceEpoch);
+            
+            // Calculate LMST
+            const marsMinutesInSol = (marsSolsSinceEpoch % 1) * MARS_SOL_LENGTH;
+            const hours = Math.floor(marsMinutesInSol / 60);
+            const minutes = Math.floor(marsMinutesInSol % 60);
+            const seconds = Math.floor((marsMinutesInSol % 1) * 60);
+            
+            return {
+                sol: currentSol,
+                time: `${hours.toString().padStart(2, '0')}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`,
+                hour: hours,
+                earthTime: now.toLocaleTimeString()
+            };
+        }
+
+        function updateMarsClock() {
+            const marsData = calculateMarsTime();
+            
+            // Update display
+            document.getElementById('marsTime').textContent = marsData.time;
+            document.getElementById('earthTime').textContent = `Earth Time: ${marsData.earthTime}`;
+            document.getElementById('solInfo').textContent = `Sol: ${marsData.sol}`;
+            
+            // Update theme based on Mars time
+            const clockContainer = document.getElementById('marsClock');
+            clockContainer.className = 'mars-clock-container';
+            
+            if (marsData.hour >= 6 && marsData.hour < 12) {
+                clockContainer.classList.add('dawn');
+            } else if (marsData.hour >= 12 && marsData.hour < 18) {
+                clockContainer.classList.add('day');
+            } else if (marsData.hour >= 18 && marsData.hour < 22) {
+                clockContainer.classList.add('dusk');
+            } else {
+                clockContainer.classList.add('night');
+            }
+        }
+
+        function showSolReport() {
+            const marsData = calculateMarsTime();
+            const modal = document.getElementById('solModal');
+            
+            // Update modal content
+            document.getElementById('solNumber').textContent = `Sol ${marsData.sol}`;
+            document.getElementById('solDate').textContent = `Earth Date: ${new Date().toLocaleDateString()}`;
+            
+            // Show modal
+            modal.classList.add('active');
+            
+            // Play sound
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            
+            // Speak
+            try { window.speak && window.speak(`Sol ${marsData.sol} report. Today's rover activities include scientific analysis, imaging, and weather monitoring.`); } catch {}
+        }
+
+        function closeSolReport() {
+            document.getElementById('solModal').classList.remove('active');
+            try { window.playSfx && window.playSfx('click'); } catch {}
+        }
+
+        function refreshMarsData() {
+            updateMarsClock();
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Mars data refreshed!'); } catch {}
+        }
+
+        function explainMarsTime() {
+            const explanation = `Mars time is different from Earth time. A Martian day, called a sol, lasts 24 hours and 37 minutes. This is because Mars rotates slower than Earth. NASA rovers operate on Mars time to maximize their scientific work during optimal lighting conditions.`;
+            try { window.speak && window.speak(explanation); } catch {}
+        }
+
+        // Mini-Game Functions
+        function startRoverGame() {
+            document.getElementById('roverGame').classList.add('active');
+            createRoverGrid();
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Rover navigation challenge! Navigate to the green target while avoiding obstacles.'); } catch {}
+        }
+
+        function createRoverGrid() {
+            const grid = document.getElementById('roverGrid');
+            grid.innerHTML = '';
+            
+            for (let i = 0; i < 25; i++) {
+                const cell = document.createElement('div');
+                cell.className = 'rover-cell';
+                cell.dataset.index = i;
+                
+                if (i === roverPosition) {
+                    cell.classList.add('rover');
+                    cell.textContent = '🤖';
+                } else if (i === targetPosition) {
+                    cell.classList.add('target');
+                    cell.textContent = '🎯';
+                } else if (obstacles.includes(i)) {
+                    cell.classList.add('obstacle');
+                    cell.textContent = '🪨';
+                } else {
+                    cell.textContent = '⬜';
+                }
+                
+                cell.addEventListener('click', () => moveRover(i));
+                grid.appendChild(cell);
+            }
+        }
+
+        function moveRover(newPosition) {
+            if (obstacles.includes(newPosition)) {
+                try { window.playSfx && window.playSfx('error'); } catch {}
+                try { window.speak && window.speak('Obstacle detected! Try a different path.'); } catch {}
+                return;
+            }
+            
+            roverPosition = newPosition;
+            createRoverGrid();
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            
+            if (roverPosition === targetPosition) {
+                gameScore += 10;
+                try { window.playSfx && window.playSfx('correct'); } catch {}
+                try { window.speak && window.speak('Excellent! Sample collected! Score: ' + gameScore); } catch {}
+                
+                // Generate new target
+                do {
+                    targetPosition = Math.floor(Math.random() * 25);
+                } while (targetPosition === roverPosition || obstacles.includes(targetPosition));
+                
+                createRoverGrid();
+            }
+        }
+
+        function resetRoverGame() {
+            roverPosition = 0;
+            targetPosition = 12;
+            gameScore = 0;
+            createRoverGrid();
+            try { window.playSfx && window.playSfx('click'); } catch {}
+        }
+
+        function closeRoverGame() {
+            document.getElementById('roverGame').classList.remove('active');
+            try { window.playSfx && window.playSfx('click'); } catch {}
+        }
+
+        function startWeatherGame() {
+            document.getElementById('weatherGame').classList.add('active');
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Mars weather station activated! Monitor temperature, pressure, and wind conditions.'); } catch {}
+        }
+
+        function checkTemperature() {
+            const temp = Math.floor(Math.random() * 60) - 80; // -80 to -20°C
+            document.getElementById('weatherValue').textContent = temp + '°C';
+            document.getElementById('weatherDesc').textContent = 'Surface temperature at rover location';
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Temperature: ' + temp + ' degrees Celsius. Very cold on Mars!'); } catch {}
+        }
+
+        function checkPressure() {
+            const pressure = (Math.random() * 0.6 + 0.4).toFixed(2); // 0.4 to 1.0 kPa
+            document.getElementById('weatherValue').textContent = pressure + ' kPa';
+            document.getElementById('weatherDesc').textContent = 'Atmospheric pressure (Earth: ~101 kPa)';
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Pressure: ' + pressure + ' kilopascals. Much lower than Earth!'); } catch {}
+        }
+
+        function checkWind() {
+            const wind = Math.floor(Math.random() * 20) + 5; // 5 to 25 m/s
+            document.getElementById('weatherValue').textContent = wind + ' m/s';
+            document.getElementById('weatherDesc').textContent = 'Wind speed (can reach 100+ m/s in storms)';
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Wind speed: ' + wind + ' meters per second. Mars has strong winds!'); } catch {}
+        }
+
+        function closeWeatherGame() {
+            document.getElementById('weatherGame').classList.remove('active');
+            try { window.playSfx && window.playSfx('click'); } catch {}
+        }
+
+        function startDustStorm() {
+            const clock = document.getElementById('marsClock');
+            clock.style.animation = 'shake 0.5s infinite';
+            
+            // Create dust particles
+            createDustParticles();
+            
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Dust storm approaching! The rover is going into safe mode.'); } catch {}
+            
+            setTimeout(() => {
+                clock.style.animation = '';
+                try { window.speak && window.speak('Dust storm passed. Rover systems restored.'); } catch {}
+            }, 3000);
+        }
+
+        function createDustParticles() {
+            const particles = document.getElementById('particles');
+            for (let i = 0; i < 20; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'particle';
+                particle.style.left = Math.random() * 100 + '%';
+                particle.style.animationDelay = Math.random() * 6 + 's';
+                particles.appendChild(particle);
+                
+                setTimeout(() => particle.remove(), 6000);
+            }
+        }
+
+        function startSolarPanel() {
+            const clock = document.getElementById('marsClock');
+            clock.style.filter = 'brightness(1.5)';
+            
+            try { window.playSfx && window.playSfx('click'); } catch {}
+            try { window.speak && window.speak('Solar panels activated! Energy levels increasing.'); } catch {}
+            
+            setTimeout(() => {
+                clock.style.filter = '';
+                try { window.speak && window.speak('Solar charging complete. Rover fully powered!'); } catch {}
+            }, 2000);
+        }
+
+        // Initialize Mars Clock
+        function initMarsClock() {
+            updateMarsClock();
+            marsClockInterval = setInterval(updateMarsClock, 1000);
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('solModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeSolReport();
+            }
+        });
+
+        // Initialize when page loads
+        document.addEventListener('DOMContentLoaded', initMarsClock);
+    </script>
+</body>
+</html>
+

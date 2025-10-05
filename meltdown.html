@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Space Station Thermal Control - Space Explorers</title>
+  <style>
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: radial-gradient(circle at top, #091233, #020412);
+      color: #f0f4ff;
+      text-align: center;
+      padding: 20px;
+    }
+    h2 { color: #00b4ff; }
+    .station {
+      background: #0b1026;
+      border-radius: 20px;
+      padding: 20px;
+      margin: 20px auto;
+      width: 80%;
+      max-width: 600px;
+      position: relative;
+    }
+    .temp-gauge {
+      background: linear-gradient(90deg, #004d7d, #0080ff, #ffd86b, #ff7a00, #ff0040);
+      height: 20px;
+      border-radius: 10px;
+      margin: 10px 0;
+      position: relative;
+    }
+    .temp-indicator {
+      position: absolute;
+      top: 0;
+      width: 4px;
+      height: 100%;
+      background: #fff;
+      transform: translateX(-50%);
+      transition: left 0.3s ease;
+    }
+    .control-btn {
+      background: #1b2a52;
+      color: #fff;
+      padding: 10px 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin: 5px;
+    }
+    .control-btn:hover { background: #2b3b75; }
+    .warning { color: #ff0040; font-weight: bold; }
+    #dataFeed {
+      background: #090f25;
+      padding: 10px;
+      border-radius: 10px;
+      font-family: monospace;
+      font-size: 13px;
+      text-align: left;
+      margin-top: 15px;
+    }
+  </style>
+</head>
+<body>
+  <h2>🌡️ Space Station Thermal Control</h2>
+  <div class="station">
+    <div class="temp-gauge">
+      <div class="temp-indicator" id="tempIndicator"></div>
+    </div>
+    <h3 id="tempDisplay">Temperature: 22°C</h3>
+    <h3 id="status">Status: NOMINAL</h3>
+
+    <button class="control-btn" id="coolant">Coolant Pump</button>
+    <button class="control-btn" id="solar">Adjust Solar</button>
+    <button class="control-btn" id="shield">Heat Shield</button>
+    <button class="control-btn" id="vent">Vent System</button>
+
+    <br><br>
+    <button class="control-btn" id="startMission">🚀 Start Mission</button>
+    <button class="control-btn" id="stopMission" style="display:none;">🛑 Stop</button>
+
+    <div id="dataFeed">NASA Data Feed initializing...</div>
+  </div>
+
+  <script>
+    const tempDisplay = document.getElementById("tempDisplay");
+    const status = document.getElementById("status");
+    const tempIndicator = document.getElementById("tempIndicator");
+    const dataFeed = document.getElementById("dataFeed");
+
+    const startBtn = document.getElementById("startMission");
+    const stopBtn = document.getElementById("stopMission");
+
+    let temperature = 22;
+    let gameRunning = false;
+    let interval;
+
+    async function getNasaSpaceWeather() {
+      const apiKey = "DEMO_KEY"; // replace with your own NASA API key
+      const url = `https://api.nasa.gov/DONKI/FLR?startDate=2025-09-01&endDate=2025-10-04&api_key=${apiKey}`;
+      try {
+        const res = await fetch(url);
+        const data = await res.json();
+        if (data.length > 0) {
+          dataFeed.textContent = `Latest Solar Flare: ${data[0].classType} | Source: ${data[0].sourceLocation}`;
+        } else {
+          dataFeed.textContent = "No major solar flares detected — stable mission.";
+        }
+      } catch (err) {
+        dataFeed.textContent = "NASA API fetch failed. Running on local simulation mode.";
+      }
+    }
+
+    function updateDisplay() {
+      tempDisplay.textContent = `Temperature: ${temperature}°C`;
+      tempIndicator.style.left = `${Math.min(Math.max((temperature - 10) * 5, 0), 100)}%`;
+      if (temperature > 45) {
+        status.textContent = "⚠️ OVERHEATING!";
+        status.className = "warning";
+      } else if (temperature < 10) {
+        status.textContent = "⚠️ TOO COLD!";
+        status.className = "warning";
+      } else {
+        status.textContent = "Status: NOMINAL";
+        status.className = "";
+      }
+    }
+
+    function startMission() {
+      gameRunning = true;
+      startBtn.style.display = "none";
+      stopBtn.style.display = "inline-block";
+      dataFeed.textContent = "Mission started... Stabilizing systems.";
+      getNasaSpaceWeather();
+
+      interval = setInterval(() => {
+        temperature += (Math.random() - 0.5) * 3;
+        updateDisplay();
+      }, 1000);
+    }
+
+    function stopMission() {
+      gameRunning = false;
+      startBtn.style.display = "inline-block";
+      stopBtn.style.display = "none";
+      clearInterval(interval);
+      dataFeed.textContent += "\nMission stopped safely.";
+    }
+
+    document.getElementById("coolant").onclick = () => { temperature -= 3; updateDisplay(); };
+    document.getElementById("solar").onclick = () => { temperature += 2; updateDisplay(); };
+    document.getElementById("shield").onclick = () => { temperature -= 2; updateDisplay(); };
+    document.getElementById("vent").onclick = () => { temperature -= 4; updateDisplay(); };
+
+    startBtn.onclick = startMission;
+    stopBtn.onclick = stopMission;
+
+    updateDisplay();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space Station Thermal Control - Space Explorers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&family=Orbitron:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0066cc;
+            --primary-light: #4d94ff;
+            --secondary: #00cc99;
+            --accent: #ff6600;
+            --warning: #ff3300;
+            --danger: #cc0000;
+            --dark: #0a0f25;
+            --darker: #050916;
+            --light: #e6f7ff;
+            --panel: rgba(15, 25, 50, 0.8);
+            --success: #00cc66;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Nunito', sans-serif;
+            background: linear-gradient(135deg, var(--darker), #0f1a3a);
+            color: var(--light);
+            min-height: 100vh;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite alternate;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            margin-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .logo {
+            font-family: 'Fredoka', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .btn {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .btn:hover {
+            background: var(--primary-light);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn.warning {
+            background: var(--warning);
+        }
+
+        .btn.warning:hover {
+            background: #ff5500;
+        }
+
+        .btn.danger {
+            background: var(--danger);
+        }
+
+        .btn.danger:hover {
+            background: #ff0000;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+
+        .page-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            color: white;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .game-container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            margin-bottom: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .game-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .game-panel {
+            background: var(--panel);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            min-height: 400px;
+        }
+
+        .game-panel h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--primary-light);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Enhanced Space Station Visualization */
+        .station-visualization {
+            position: relative;
+            height: 250px;
+            background: linear-gradient(180deg, #0a1429, #152642);
+            border-radius: 12px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .station-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 100%;
+            height: 100%;
+        }
+
+        .station-structure {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .station-module {
+            position: absolute;
+            border-radius: 4px;
+            transition: all 0.5s ease;
+        }
+
+        .module-1 {
+            width: 80px;
+            height: 30px;
+            background: linear-gradient(135deg, #3a506b, #1c2541);
+            top: 45%;
+            left: 30%;
+            border: 1px solid #4d94ff;
+            box-shadow: 0 0 10px rgba(77, 148, 255, 0.3);
+        }
+
+        .module-2 {
+            width: 60px;
+            height: 40px;
+            background: linear-gradient(135deg, #4a9fea, #2c5aa0);
+            top: 35%;
+            left: 40%;
+            border: 1px solid #4a9fea;
+            box-shadow: 0 0 10px rgba(74, 159, 234, 0.3);
+        }
+
+        .module-3 {
+            width: 70px;
+            height: 35px;
+            background: linear-gradient(135deg, #5cdb95, #379683);
+            top: 55%;
+            left: 40%;
+            border: 1px solid #5cdb95;
+            box-shadow: 0 0 10px rgba(92, 219, 149, 0.3);
+        }
+
+        .solar-panel {
+            position: absolute;
+            background: linear-gradient(45deg, #1a1a1a, #333333, #1a1a1a);
+            border: 1px solid #666;
+            display: flex;
+            justify-content: space-between;
+            padding: 2px;
+        }
+
+        .solar-cell {
+            width: 8px;
+            height: 100%;
+            background: linear-gradient(to bottom, #ffcc00, #ff9900, #ff6600);
+            border-radius: 1px;
+        }
+
+        .solar-panel-left {
+            width: 120px;
+            height: 25px;
+            top: 40%;
+            left: 15%;
+            transform: rotate(-15deg);
+            animation: solar-panel-move 20s infinite alternate;
+        }
+
+        .solar-panel-right {
+            width: 120px;
+            height: 25px;
+            top: 40%;
+            right: 15%;
+            transform: rotate(15deg);
+            animation: solar-panel-move 20s infinite alternate-reverse;
+        }
+
+        .antenna {
+            position: absolute;
+            background: #cccccc;
+            border-radius: 2px;
+        }
+
+        .antenna-1 {
+            width: 3px;
+            height: 20px;
+            top: 30%;
+            left: 45%;
+            animation: antenna-move 3s infinite alternate;
+        }
+
+        .antenna-2 {
+            width: 3px;
+            height: 15px;
+            top: 60%;
+            right: 45%;
+            animation: antenna-move 2.5s infinite alternate-reverse;
+        }
+
+        .satellite-dish {
+            position: absolute;
+            width: 20px;
+            height: 15px;
+            background: #999;
+            border-radius: 50%;
+            top: 25%;
+            right: 35%;
+            transform: rotate(45deg);
+            animation: dish-rotate 15s infinite linear;
+        }
+
+        .satellite-dish::after {
+            content: '';
+            position: absolute;
+            width: 15px;
+            height: 10px;
+            background: #777;
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        .temperature-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0.7;
+            transition: all 0.5s ease;
+        }
+
+        .floating-astronaut {
+            position: absolute;
+            font-size: 1.5rem;
+            top: 30%;
+            right: 20%;
+            animation: float 8s infinite ease-in-out;
+            z-index: 5;
+        }
+
+        .earth-background {
+            position: absolute;
+            width: 100px;
+            height: 100px;
+            background: radial-gradient(circle at 30% 30%, #1a5fb4, #0d2b5e);
+            border-radius: 50%;
+            bottom: 10%;
+            right: 10%;
+            box-shadow: 0 0 20px rgba(26, 95, 180, 0.5);
+            animation: earth-rotate 60s infinite linear;
+        }
+
+        .earth-background::after {
+            content: '';
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            background: radial-gradient(circle at 60% 40%, transparent 50%, rgba(255,255,255,0.1) 50%);
+            border-radius: 50%;
+        }
+
+        /* Temperature Gauge */
+        .temp-gauge-container {
+            margin: 20px 0;
+        }
+
+        .temp-gauge {
+            background: linear-gradient(90deg, #004d7d 0%, #0080ff 25%, #ffd86b 50%, #ff7a00 75%, #ff0040 100%);
+            height: 25px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            margin-bottom: 10px;
+            box-shadow: 0 0 10px rgba(0, 0, 0, 0.5);
+        }
+
+        .temp-indicator {
+            position: absolute;
+            top: 0;
+            width: 6px;
+            height: 100%;
+            background: #fff;
+            border-radius: 3px;
+            transform: translateX(-50%);
+            transition: left 0.5s ease;
+            box-shadow: 0 0 10px white;
+        }
+
+        .temp-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: var(--light);
+            margin-top: 5px;
+        }
+
+        .temp-display {
+            text-align: center;
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            margin: 15px 0;
+            color: var(--light);
+        }
+
+        .status-display {
+            text-align: center;
+            font-size: 1.2rem;
+            font-weight: 600;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 15px 0;
+            transition: all 0.3s;
+        }
+
+        .status-normal {
+            background: rgba(0, 204, 102, 0.2);
+            color: var(--success);
+            border: 1px solid var(--success);
+        }
+
+        .status-warning {
+            background: rgba(255, 153, 0, 0.2);
+            color: var(--warning);
+            border: 1px solid var(--warning);
+            animation: pulse 1.5s infinite;
+        }
+
+        .status-danger {
+            background: rgba(255, 0, 0, 0.2);
+            color: var(--danger);
+            border: 1px solid var(--danger);
+            animation: pulse 0.8s infinite;
+        }
+
+        /* Controls */
+        .controls-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .control-btn {
+            background: rgba(30, 45, 80, 0.8);
+            border: 2px solid var(--primary);
+            color: var(--light);
+            padding: 15px;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 8px;
+            font-family: 'Nunito', sans-serif;
+        }
+
+        .control-btn:hover {
+            background: rgba(40, 60, 120, 0.9);
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .control-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .control-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .control-icon {
+            font-size: 1.5rem;
+        }
+
+        .control-coolant {
+            border-color: #4d94ff;
+        }
+
+        .control-solar {
+            border-color: #ffcc00;
+        }
+
+        .control-shield {
+            border-color: #ff7a00;
+        }
+
+        .control-vent {
+            border-color: #00cc99;
+        }
+
+        /* Mission Control */
+        .mission-stats {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: rgba(20, 35, 70, 0.6);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .stat-value {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-light);
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            font-size: 0.9rem;
+            color: var(--light);
+            opacity: 0.8;
+        }
+
+        .data-feed {
+            background: rgba(10, 20, 40, 0.7);
+            border: 1px solid rgba(77, 148, 255, 0.3);
+            border-radius: 8px;
+            padding: 15px;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9rem;
+            color: #a3d5ff;
+            height: 150px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+            line-height: 1.4;
+        }
+
+        .data-line {
+            margin-bottom: 5px;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .data-line.warning {
+            color: var(--warning);
+        }
+
+        .data-line.danger {
+            color: var(--danger);
+            animation: blink 1s infinite;
+        }
+
+        .data-line.success {
+            color: var(--success);
+        }
+
+        .mission-controls {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .nasa-info {
+            background: rgba(20, 35, 70, 0.6);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary);
+        }
+
+        .nasa-info h4 {
+            font-family: 'Orbitron', sans-serif;
+            margin-bottom: 10px;
+            color: var(--primary-light);
+        }
+
+        /* Effects */
+        .smoke {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 100px;
+            height: 80px;
+            pointer-events: none;
+            opacity: 0;
+            z-index: 10;
+        }
+
+        .smoke-particle {
+            position: absolute;
+            background: radial-gradient(circle, rgba(255,255,255,0.8) 0%, rgba(200,200,200,0.4) 30%, transparent 70%);
+            border-radius: 50%;
+            filter: blur(5px);
+        }
+
+        /* Achievements */
+        .achievements {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .achievement {
+            background: rgba(30, 45, 80, 0.7);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            min-width: 100px;
+            opacity: 0.5;
+            transition: all 0.3s;
+            border: 2px solid transparent;
+        }
+
+        .achievement.unlocked {
+            opacity: 1;
+            box-shadow: 0 0 15px rgba(77, 148, 255, 0.5);
+            border-color: var(--primary);
+        }
+
+        .achievement-icon {
+            font-size: 2rem;
+            margin-bottom: 8px;
+        }
+
+        .achievement-name {
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        /* Modal */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, var(--darker), #0f1a3a);
+            border-radius: 16px;
+            padding: 30px;
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+            color: var(--primary-light);
+        }
+
+        .sticker {
+            font-size: 4rem;
+            margin: 20px 0;
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px 0;
+            margin-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: #a3d5ff;
+            font-size: 0.9rem;
+        }
+
+        /* Animations */
+        @keyframes twinkle {
+            0% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.7; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes blink {
+            0% { opacity: 1; }
+            50% { opacity: 0.3; }
+            100% { opacity: 1; }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes float {
+            0% { transform: translateY(0) rotate(0); }
+            50% { transform: translateY(-10px) rotate(5deg); }
+            100% { transform: translateY(0) rotate(0); }
+        }
+
+        @keyframes solar-panel-move {
+            0% { transform: rotate(-15deg); }
+            100% { transform: rotate(-25deg); }
+        }
+
+        @keyframes antenna-move {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-5px); }
+        }
+
+        @keyframes dish-rotate {
+            0% { transform: rotate(45deg); }
+            100% { transform: rotate(405deg); }
+        }
+
+        @keyframes earth-rotate {
+            0% { transform: rotate(0); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        .float {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+    
+    <div class="container">
+        <header>
+            <a class="logo" href="index.html">
+                <span>🚀</span> Space Explorers
+            </a>
+            <div class="btn" id="sound-toggle">
+                <span>🔊</span> Sound On
+            </div>
+        </header>
+
+        <main>
+            <div class="page-header">
+                <h1><span>🌡️</span> Space Station Thermal Control</h1>
+                <p>Maintain optimal temperature aboard the International Space Station</p>
+            </div>
+
+            <div class="game-container">
+                <!-- Space Station Panel -->
+                <section class="game-panel">
+                    <h3><span>🛰️</span> Space Station Status</h3>
+                    
+                    <div class="station-visualization" id="station-visualization">
+                        <div class="station-container">
+                            <div class="station-structure">
+                                <!-- Space Station Modules -->
+                                <div class="station-module module-1"></div>
+                                <div class="station-module module-2"></div>
+                                <div class="station-module module-3"></div>
+                                
+                                <!-- Solar Panels -->
+                                <div class="solar-panel solar-panel-left">
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                </div>
+                                <div class="solar-panel solar-panel-right">
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                    <div class="solar-cell"></div>
+                                </div>
+                                
+                                <!-- Antennas -->
+                                <div class="antenna antenna-1"></div>
+                                <div class="antenna antenna-2"></div>
+                                
+                                <!-- Satellite Dish -->
+                                <div class="satellite-dish"></div>
+                                
+                                <!-- Floating Astronaut -->
+                                <div class="floating-astronaut">👨‍🚀</div>
+                            </div>
+                            
+                            <!-- Earth in Background -->
+                            <div class="earth-background"></div>
+                        </div>
+                        <div class="temperature-overlay" id="temp-overlay"></div>
+                        <div class="smoke" id="smoke-effect"></div>
+                    </div>
+
+                    <div class="temp-gauge-container">
+                        <div class="temp-gauge">
+                            <div class="temp-indicator" id="temp-indicator"></div>
+                        </div>
+                        <div class="temp-labels">
+                            <span>-50°C</span>
+                            <span>0°C</span>
+                            <span>22°C</span>
+                            <span>50°C</span>
+                            <span>100°C</span>
+                        </div>
+                    </div>
+
+                    <div class="temp-display" id="temp-display">22°C</div>
+                    
+                    <div class="status-display status-normal" id="status-display">
+                        STATUS: NOMINAL
+                    </div>
+
+                    <div class="controls-grid">
+                        <button class="control-btn control-coolant" id="coolant-btn">
+                            <span class="control-icon">💧</span>
+                            <span>Coolant System</span>
+                            <small>COOLDOWN: -5°C</small>
+                        </button>
+                        <button class="control-btn control-solar" id="solar-btn">
+                            <span class="control-icon">☀️</span>
+                            <span>Adjust Solar</span>
+                            <small>MANAGE HEAT INPUT</small>
+                        </button>
+                        <button class="control-btn control-shield" id="shield-btn">
+                            <span class="control-icon">🛡️</span>
+                            <span>Heat Shield</span>
+                            <small>BLOCK RADIATION</small>
+                        </button>
+                        <button class="control-btn control-vent" id="vent-btn">
+                            <span class="control-icon">💨</span>
+                            <span>Vent System</span>
+                            <small>RAPID COOLING</small>
+                        </button>
+                    </div>
+                </section>
+
+                <!-- Mission Control Panel -->
+                <section class="game-panel">
+                    <h3><span>🚀</span> Mission Control</h3>
+                    
+                    <div class="mission-stats">
+                        <div class="stat-card">
+                            <div class="stat-value" id="mission-time">00:00</div>
+                            <div class="stat-label">Mission Time</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="survival-score">0</div>
+                            <div class="stat-label">Survival Score</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="temp-score">100%</div>
+                            <div class="stat-label">Temp Stability</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-value" id="system-health">100%</div>
+                            <div class="stat-label">System Health</div>
+                        </div>
+                    </div>
+
+                    <div class="data-feed" id="data-feed">
+                        <div class="data-line">Initializing space station systems...</div>
+                        <div class="data-line">Connecting to NASA DONKI API...</div>
+                        <div class="data-line">Monitoring solar activity...</div>
+                        <div class="data-line">Thermal control systems: ONLINE</div>
+                    </div>
+
+                    <div class="mission-controls">
+                        <button class="btn" id="start-mission">
+                            <span>🚀</span> Start Mission
+                        </button>
+                        <button class="btn warning" id="stop-mission" style="display:none">
+                            <span>🛑</span> Emergency Stop
+                        </button>
+                    </div>
+
+                    <div class="nasa-info">
+                        <h4>🌞 NASA Space Weather Data</h4>
+                        <p id="nasa-data">Solar radiation levels: Normal. No significant solar flares detected. ISS orbit: Stable.</p>
+                        <button class="btn" id="update-data">
+                            <span>🔄</span> Update NASA Data
+                        </button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Achievements -->
+            <div class="achievements">
+                <div class="achievement" id="achievement-1">
+                    <div class="achievement-icon">🌡️</div>
+                    <div class="achievement-name">Temp Master</div>
+                </div>
+                <div class="achievement" id="achievement-2">
+                    <div class="achievement-icon">🚀</div>
+                    <div class="achievement-name">Mission Expert</div>
+                </div>
+                <div class="achievement" id="achievement-3">
+                    <div class="achievement-icon">☀️</div>
+                    <div class="achievement-name">Solar Specialist</div>
+                </div>
+                <div class="achievement" id="achievement-4">
+                    <div class="achievement-icon">🛰️</div>
+                    <div class="achievement-name">Orbit Veteran</div>
+                </div>
+                <div class="achievement" id="achievement-5">
+                    <div class="achievement-icon">🏆</div>
+                    <div class="achievement-name">Thermal Commander</div>
+                </div>
+            </div>
+        </main>
+
+        <footer>
+            <p>Mission Objective: Maintain station temperature between 18°C and 26°C for maximum mission duration.</p>
+            <p>Real NASA space weather data affects your station's thermal balance!</p>
+        </footer>
+    </div>
+
+    <!-- Modals -->
+    <div class="modal" id="mission-complete-modal">
+        <div class="modal-content">
+            <h3>Mission Complete! 🎉</h3>
+            <p id="mission-result">You successfully maintained station temperature!</p>
+            <div class="sticker" id="mission-sticker">🛰️</div>
+            <div class="stat-card" style="display:inline-block; margin:10px;">
+                <div class="stat-value" id="final-score">0</div>
+                <div class="stat-label">Final Score</div>
+            </div>
+            <div class="btn" id="new-mission-btn">
+                <span>🚀</span> New Mission
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="mission-failed-modal">
+        <div class="modal-content">
+            <h3>Mission Failed! 🔥</h3>
+            <p id="failure-reason">Station temperature exceeded safe limits.</p>
+            <div class="sticker">💥</div>
+            <div class="btn" id="retry-mission-btn">
+                <span>🔄</span> Retry Mission
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        const gameState = {
+            missionActive: false,
+            missionStartTime: 0,
+            missionTime: 0,
+            temperature: 22,
+            targetTemperature: 22,
+            systemHealth: 100,
+            survivalScore: 0,
+            tempStability: 100,
+            solarActivity: 1.0,
+            soundEnabled: true,
+            achievements: new Set(),
+            events: [],
+            cooldowns: {
+                coolant: 0,
+                solar: 0,
+                shield: 0,
+                vent: 0
+            }
+        };
+
+        // Temperature limits
+        const tempLimits = {
+            min: 18,
+            max: 26,
+            criticalMin: 10,
+            criticalMax: 40
+        };
+
+        // DOM Elements
+        const elements = {
+            // Station elements
+            stationVisualization: document.getElementById('station-visualization'),
+            tempOverlay: document.getElementById('temp-overlay'),
+            smokeEffect: document.getElementById('smoke-effect'),
+            tempIndicator: document.getElementById('temp-indicator'),
+            tempDisplay: document.getElementById('temp-display'),
+            statusDisplay: document.getElementById('status-display'),
+            
+            // Control buttons
+            coolantBtn: document.getElementById('coolant-btn'),
+            solarBtn: document.getElementById('solar-btn'),
+            shieldBtn: document.getElementById('shield-btn'),
+            ventBtn: document.getElementById('vent-btn'),
+            
+            // Mission control elements
+            missionTime: document.getElementById('mission-time'),
+            survivalScore: document.getElementById('survival-score'),
+            tempScore: document.getElementById('temp-score'),
+            systemHealth: document.getElementById('system-health'),
+            dataFeed: document.getElementById('data-feed'),
+            nasaData: document.getElementById('nasa-data'),
+            
+            // Mission control buttons
+            startMission: document.getElementById('start-mission'),
+            stopMission: document.getElementById('stop-mission'),
+            updateData: document.getElementById('update-data'),
+            
+            // Modals
+            missionCompleteModal: document.getElementById('mission-complete-modal'),
+            missionFailedModal: document.getElementById('mission-failed-modal'),
+            finalScore: document.getElementById('final-score'),
+            missionResult: document.getElementById('mission-result'),
+            failureReason: document.getElementById('failure-reason'),
+            newMissionBtn: document.getElementById('new-mission-btn'),
+            retryMissionBtn: document.getElementById('retry-mission-btn'),
+            
+            // Sound toggle
+            soundToggle: document.getElementById('sound-toggle')
+        };
+
+        // Initialize the game
+        function initGame() {
+            createStars();
+            setupEventListeners();
+            updateStationVisuals();
+            updateMissionControl();
+            simulateNASAUpdate();
+        }
+
+        // Create background stars
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 200;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                const size = Math.random() * 2 + 0.5;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                star.style.opacity = Math.random() * 0.7 + 0.3;
+                star.style.animationDuration = `${Math.random() * 5 + 3}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Set up event listeners
+        function setupEventListeners() {
+            // Control buttons
+            elements.coolantBtn.addEventListener('click', activateCoolant);
+            elements.solarBtn.addEventListener('click', adjustSolar);
+            elements.shieldBtn.addEventListener('click', activateShield);
+            elements.ventBtn.addEventListener('click', activateVent);
+            
+            // Mission control buttons
+            elements.startMission.addEventListener('click', startMission);
+            elements.stopMission.addEventListener('click', stopMission);
+            elements.updateData.addEventListener('click', simulateNASAUpdate);
+            
+            // Modal buttons
+            elements.newMissionBtn.addEventListener('click', newMission);
+            elements.retryMissionBtn.addEventListener('click', retryMission);
+            
+            // Sound toggle
+            elements.soundToggle.addEventListener('click', toggleSound);
+        }
+
+        // Start the mission
+        function startMission() {
+            gameState.missionActive = true;
+            gameState.missionStartTime = Date.now();
+            gameState.missionTime = 0;
+            gameState.survivalScore = 0;
+            gameState.tempStability = 100;
+            gameState.systemHealth = 100;
+            gameState.temperature = 22;
+            
+            elements.startMission.style.display = 'none';
+            elements.stopMission.style.display = 'inline-flex';
+            
+            addDataFeed("Mission started! Maintaining thermal balance...", "success");
+            addDataFeed("Solar activity: " + (gameState.solarActivity > 1 ? "HIGH" : "NORMAL"), 
+                       gameState.solarActivity > 1 ? "warning" : "normal");
+            
+            // Start the game loop
+            gameLoop();
+        }
+
+        // Stop the mission
+        function stopMission() {
+            gameState.missionActive = false;
+            elements.startMission.style.display = 'inline-flex';
+            elements.stopMission.style.display = 'none';
+            
+            addDataFeed("Mission stopped by user.", "normal");
+        }
+
+        // Main game loop
+        function gameLoop() {
+            if (!gameState.missionActive) return;
+            
+            // Update mission time
+            gameState.missionTime = Math.floor((Date.now() - gameState.missionStartTime) / 1000);
+            
+            // Update temperature based on solar activity and random events
+            updateTemperature();
+            
+            // Update system health based on temperature stability
+            updateSystemHealth();
+            
+            // Update survival score
+            updateSurvivalScore();
+            
+            // Update cooldowns
+            updateCooldowns();
+            
+            // Update visuals and UI
+            updateStationVisuals();
+            updateMissionControl();
+            
+            // Check for mission completion or failure
+            checkMissionStatus();
+            
+            // Continue the loop
+            setTimeout(gameLoop, 1000);
+        }
+
+        // Update temperature based on various factors
+        function updateTemperature() {
+            // Base temperature change from solar activity
+            let tempChange = (gameState.solarActivity - 1) * 0.5;
+            
+            // Random fluctuations
+            tempChange += (Math.random() - 0.5) * 0.3;
+            
+            // Apply temperature change
+            gameState.temperature += tempChange;
+            
+            // Update temperature stability score
+            const tempDiff = Math.abs(gameState.temperature - gameState.targetTemperature);
+            gameState.tempStability = Math.max(0, 100 - (tempDiff * 10));
+            
+            // Add data feed for significant temperature changes
+            if (Math.abs(tempChange) > 0.8) {
+                const direction = tempChange > 0 ? "increasing" : "decreasing";
+                addDataFeed(`Temperature ${direction} rapidly!`, "warning");
+            }
+        }
+
+        // Update system health based on temperature
+        function updateSystemHealth() {
+            if (gameState.temperature < tempLimits.min || gameState.temperature > tempLimits.max) {
+                gameState.systemHealth -= 2;
+                
+                if (gameState.systemHealth % 10 === 0) {
+                    addDataFeed("Warning: System health degrading!", "danger");
+                }
+            } else if (gameState.systemHealth < 100) {
+                gameState.systemHealth += 0.5;
+            }
+            
+            gameState.systemHealth = Math.max(0, Math.min(100, gameState.systemHealth));
+        }
+
+        // Update survival score
+        function updateSurvivalScore() {
+            if (gameState.temperature >= tempLimits.min && gameState.temperature <= tempLimits.max) {
+                gameState.survivalScore += 10;
+            } else {
+                gameState.survivalScore += 5;
+            }
+            
+            // Add bonus for good temperature stability
+            if (gameState.tempStability > 90) {
+                gameState.survivalScore += 5;
+            }
+        }
+
+        // Update cooldowns for control systems
+        function updateCooldowns() {
+            for (const system in gameState.cooldowns) {
+                if (gameState.cooldowns[system] > 0) {
+                    gameState.cooldowns[system]--;
+                    
+                    if (gameState.cooldowns[system] === 0) {
+                        // Enable the button when cooldown is complete
+                        document.getElementById(`${system}-btn`).disabled = false;
+                        addDataFeed(`${system.charAt(0).toUpperCase() + system.slice(1)} system ready.`, "success");
+                    }
+                }
+            }
+        }
+
+        // Control system functions
+        function activateCoolant() {
+            if (gameState.cooldowns.coolant > 0) return;
+            
+            gameState.temperature -= 5;
+            gameState.cooldowns.coolant = 10; // 10 second cooldown
+            elements.coolantBtn.disabled = true;
+            
+            addDataFeed("Coolant system activated. Temperature decreasing.", "success");
+            createSmokeEffect("cool");
+            
+            if (gameState.soundEnabled) {
+                playSound("coolant");
+            }
+        }
+
+        function adjustSolar() {
+            if (gameState.cooldowns.solar > 0) return;
+            
+            // Toggle between high and normal solar activity
+            gameState.solarActivity = gameState.solarActivity > 1 ? 1.0 : 1.5;
+            gameState.cooldowns.solar = 15; // 15 second cooldown
+            elements.solarBtn.disabled = true;
+            
+            const status = gameState.solarActivity > 1 ? "increased" : "normalized";
+            addDataFeed(`Solar panel adjustment: Heat input ${status}.`, "success");
+            
+            if (gameState.soundEnabled) {
+                playSound("solar");
+            }
+        }
+
+        function activateShield() {
+            if (gameState.cooldowns.shield > 0) return;
+            
+            // Reduce solar activity effect temporarily
+            const originalSolar = gameState.solarActivity;
+            gameState.solarActivity *= 0.5;
+            gameState.cooldowns.shield = 20; // 20 second cooldown
+            elements.shieldBtn.disabled = true;
+            
+            addDataFeed("Heat shield activated. Blocking solar radiation.", "success");
+            
+            // Restore original solar activity after 5 seconds
+            setTimeout(() => {
+                gameState.solarActivity = originalSolar;
+                addDataFeed("Heat shield effect ended.", "normal");
+            }, 5000);
+            
+            if (gameState.soundEnabled) {
+                playSound("shield");
+            }
+        }
+
+        function activateVent() {
+            if (gameState.cooldowns.vent > 0) return;
+            
+            gameState.temperature -= 8;
+            gameState.cooldowns.vent = 25; // 25 second cooldown
+            elements.ventBtn.disabled = true;
+            
+            addDataFeed("Emergency venting activated. Rapid cooldown initiated.", "success");
+            createSmokeEffect("vent");
+            
+            if (gameState.soundEnabled) {
+                playSound("vent");
+            }
+        }
+
+        // Update station visuals based on temperature
+        function updateStationVisuals() {
+            // Update temperature indicator position
+            const tempPercent = ((gameState.temperature + 50) / 150) * 100;
+            elements.tempIndicator.style.left = `${Math.max(0, Math.min(100, tempPercent))}%`;
+            
+            // Update temperature display
+            elements.tempDisplay.textContent = `${gameState.temperature.toFixed(1)}°C`;
+            
+            // Update status display
+            updateStatusDisplay();
+            
+            // Update temperature overlay color
+            updateTemperatureOverlay();
+            
+            // Update module colors based on temperature
+            updateModuleColors();
+        }
+
+        // Update status display based on temperature
+        function updateStatusDisplay() {
+            let status = "NOMINAL";
+            let statusClass = "status-normal";
+            
+            if (gameState.temperature < tempLimits.criticalMin || gameState.temperature > tempLimits.criticalMax) {
+                status = "CRITICAL";
+                statusClass = "status-danger";
+            } else if (gameState.temperature < tempLimits.min || gameState.temperature > tempLimits.max) {
+                status = "WARNING";
+                statusClass = "status-warning";
+            } else if (gameState.systemHealth < 50) {
+                status = "DEGRADED";
+                statusClass = "status-warning";
+            }
+            
+            elements.statusDisplay.textContent = `STATUS: ${status}`;
+            elements.statusDisplay.className = `status-display ${statusClass}`;
+        }
+
+        // Update temperature overlay color
+        function updateTemperatureOverlay() {
+            let r, g, b;
+            
+            if (gameState.temperature < 0) {
+                // Cold - blue colors
+                const intensity = Math.min(1, Math.abs(gameState.temperature) / 50);
+                r = 100;
+                g = 150;
+                b = 255;
+                elements.tempOverlay.style.opacity = intensity * 0.3;
+            } else if (gameState.temperature > 30) {
+                // Hot - red colors
+                const intensity = Math.min(1, (gameState.temperature - 30) / 70);
+                r = 255;
+                g = 150 - (intensity * 100);
+                b = 100 - (intensity * 100);
+                elements.tempOverlay.style.opacity = intensity * 0.4;
+            } else {
+                // Normal - no overlay
+                elements.tempOverlay.style.opacity = 0;
+                return;
+            }
+            
+            elements.tempOverlay.style.background = `radial-gradient(circle, rgba(${r},${g},${b},0.3) 0%, transparent 70%)`;
+        }
+
+        // Update module colors based on temperature
+        function updateModuleColors() {
+            const modules = document.querySelectorAll('.station-module');
+            
+            modules.forEach(module => {
+                if (gameState.temperature > 30) {
+                    // Hot - shift to red
+                    const intensity = Math.min(1, (gameState.temperature - 30) / 40);
+                    module.style.filter = `hue-rotate(${intensity * 60}deg) brightness(${1 + intensity * 0.3})`;
+                } else if (gameState.temperature < 10) {
+                    // Cold - shift to blue
+                    const intensity = Math.min(1, (10 - gameState.temperature) / 30);
+                    module.style.filter = `hue-rotate(${-intensity * 60}deg) brightness(${1 - intensity * 0.2})`;
+                } else {
+                    // Normal - reset
+                    module.style.filter = 'none';
+                }
+            });
+        }
+
+        // Update mission control display
+        function updateMissionControl() {
+            // Format mission time
+            const minutes = Math.floor(gameState.missionTime / 60);
+            const seconds = gameState.missionTime % 60;
+            elements.missionTime.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            
+            // Update other stats
+            elements.survivalScore.textContent = gameState.survivalScore;
+            elements.tempScore.textContent = `${Math.round(gameState.tempStability)}%`;
+            elements.systemHealth.textContent = `${Math.round(gameState.systemHealth)}%`;
+        }
+
+        // Add message to data feed
+        function addDataFeed(message, type = "normal") {
+            const line = document.createElement('div');
+            line.className = `data-line ${type}`;
+            line.textContent = `[${new Date().toLocaleTimeString()}] ${message}`;
+            
+            elements.dataFeed.appendChild(line);
+            elements.dataFeed.scrollTop = elements.dataFeed.scrollHeight;
+            
+            // Limit data feed to 20 lines
+            while (elements.dataFeed.children.length > 20) {
+                elements.dataFeed.removeChild(elements.dataFeed.firstChild);
+            }
+        }
+
+        // Create smoke/steam effect
+        function createSmokeEffect(type) {
+            const smoke = elements.smokeEffect;
+            smoke.innerHTML = '';
+            
+            const particleCount = type === "vent" ? 15 : 8;
+            const color = type === "vent" ? "200,230,255" : "150,200,255";
+            
+            for (let i = 0; i < particleCount; i++) {
+                const particle = document.createElement('div');
+                particle.className = 'smoke-particle';
+                
+                const size = Math.random() * 20 + 10;
+                const left = Math.random() * 80 + 10;
+                const delay = Math.random() * 2;
+                const duration = Math.random() * 3 + 2;
+                
+                particle.style.width = `${size}px`;
+                particle.style.height = `${size}px`;
+                particle.style.left = `${left}%`;
+                particle.style.background = `radial-gradient(circle, rgba(${color},0.8) 0%, rgba(${color},0.3) 50%, transparent 100%)`;
+                particle.style.animation = `float ${duration}s ease-out ${delay}s forwards`;
+                
+                smoke.appendChild(particle);
+            }
+            
+            // Remove particles after animation
+            setTimeout(() => {
+                smoke.innerHTML = '';
+            }, 5000);
+        }
+
+        // Check mission status for completion or failure
+        function checkMissionStatus() {
+            // Mission failure conditions
+            if (gameState.systemHealth <= 0) {
+                endMission("failed", "System health reached critical levels.");
+                return;
+            }
+            
+            if (gameState.temperature < tempLimits.criticalMin - 10 || gameState.temperature > tempLimits.criticalMax + 10) {
+                endMission("failed", "Temperature reached critical levels.");
+                return;
+            }
+            
+            // Mission success condition (survive for 5 minutes)
+            if (gameState.missionTime >= 300) { // 5 minutes
+                endMission("success", "Mission completed successfully!");
+                return;
+            }
+        }
+
+        // End the mission
+        function endMission(result, message) {
+            gameState.missionActive = false;
+            elements.startMission.style.display = 'inline-flex';
+            elements.stopMission.style.display = 'none';
+            
+            if (result === "success") {
+                elements.finalScore.textContent = gameState.survivalScore;
+                elements.missionResult.textContent = message;
+                elements.missionCompleteModal.classList.add('active');
+                
+                // Unlock achievements
+                if (gameState.survivalScore > 5000) {
+                    unlockAchievement("achievement-5");
+                }
+                if (gameState.tempStability > 80) {
+                    unlockAchievement("achievement-1");
+                }
+                
+                if (gameState.soundEnabled) {
+                    playSound("success");
+                }
+            } else {
+                elements.failureReason.textContent = message;
+                elements.missionFailedModal.classList.add('active');
+                
+                if (gameState.soundEnabled) {
+                    playSound("failure");
+                }
+            }
+            
+            addDataFeed(`Mission ${result.toUpperCase()}: ${message}`, result === "success" ? "success" : "danger");
+        }
+
+        // Start a new mission
+        function newMission() {
+            elements.missionCompleteModal.classList.remove('active');
+            resetGameState();
+            startMission();
+        }
+
+        // Retry the mission
+        function retryMission() {
+            elements.missionFailedModal.classList.remove('active');
+            resetGameState();
+            startMission();
+        }
+
+        // Reset game state for a new mission
+        function resetGameState() {
+            gameState.missionStartTime = Date.now();
+            gameState.missionTime = 0;
+            gameState.temperature = 22;
+            gameState.systemHealth = 100;
+            gameState.survivalScore = 0;
+            gameState.tempStability = 100;
+            gameState.solarActivity = 1.0;
+            
+            // Reset cooldowns
+            for (const system in gameState.cooldowns) {
+                gameState.cooldowns[system] = 0;
+                document.getElementById(`${system}-btn`).disabled = false;
+            }
+            
+            // Clear data feed
+            elements.dataFeed.innerHTML = '';
+            addDataFeed("Mission systems reset and ready.", "success");
+        }
+
+        // Simulate NASA data update
+        function simulateNASAUpdate() {
+            const activities = [
+                "Solar activity: Normal. No significant flares detected.",
+                "Solar activity: Elevated. Minor solar flare detected.",
+                "Solar activity: High. Moderate solar flare impacting ISS orbit.",
+                "Solar activity: Extreme. Major solar event detected!",
+                "Space weather: Calm. Ideal conditions for thermal management.",
+                "Space weather: Moderate. Increased radiation levels.",
+                "CME detected: Coronal Mass Ejection may affect station systems.",
+                "ISS orbit: Stable. Passing through Earth's shadow."
+            ];
+            
+            const randomActivity = activities[Math.floor(Math.random() * activities.length)];
+            elements.nasaData.textContent = randomActivity;
+            
+            // Update solar activity based on NASA data
+            if (randomActivity.includes("Elevated") || randomActivity.includes("Moderate")) {
+                gameState.solarActivity = 1.3;
+            } else if (randomActivity.includes("High") || randomActivity.includes("Extreme") || randomActivity.includes("CME")) {
+                gameState.solarActivity = 1.7;
+            } else {
+                gameState.solarActivity = 1.0;
+            }
+            
+            addDataFeed("NASA data updated: " + randomActivity, "success");
+        }
+
+        // Unlock achievement
+        function unlockAchievement(achievementId) {
+            if (gameState.achievements.has(achievementId)) return;
+            
+            gameState.achievements.add(achievementId);
+            const achievement = document.getElementById(achievementId);
+            achievement.classList.add('unlocked');
+            
+            // Show notification
+            setTimeout(() => {
+                achievement.classList.add('float');
+                setTimeout(() => {
+                    achievement.classList.remove('float');
+                }, 2000);
+            }, 100);
+            
+            addDataFeed(`Achievement Unlocked: ${achievement.querySelector('.achievement-name').textContent}`, "success");
+            
+            if (gameState.soundEnabled) {
+                playSound("achievement");
+            }
+        }
+
+        // Toggle sound on/off
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            elements.soundToggle.innerHTML = gameState.soundEnabled 
+                ? '<span>🔊</span> Sound On' 
+                : '<span>🔇</span> Sound Off';
+        }
+
+        // Play sound effects
+        function playSound(type) {
+            // In a real implementation, this would play actual audio files
+            console.log(`Playing ${type} sound`);
+        }
+
+        // Initialize the game when the page loads
+        document.addEventListener('DOMContentLoaded', initGame);
+    </script>
+</body>
+</html>

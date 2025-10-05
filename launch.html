@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Rocket Success Enhancement Index (RSEI) Calculator</title>
+    <style>
+        :root {
+            --primary: #1a73e8;
+            --primary-dark: #0d47a1;
+            --secondary: #ff4081;
+            --accent: #00e5ff;
+            --success: #00c853;
+            --warning: #ff9100;
+            --error: #ff1744;
+            --dark-bg: #0a0e17;
+            --dark-card: #131a2a;
+            --light-bg: #f5f7fa;
+            --light-card: #ffffff;
+            --text-dark: #e3f2fd;
+            --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            --shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--dark-bg) 0%, #1a237e 100%);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            border-radius: 16px;
+            background: var(--dark-card);
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: var(--accent);
+            text-shadow: 0 0 10px rgba(0, 229, 255, 0.5);
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.8;
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        .calculator-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+        }
+
+        @media (max-width: 900px) {
+            .calculator-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .input-panel, .results-panel {
+            background: var(--dark-card);
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: var(--shadow);
+        }
+
+        .panel-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .parameter-group {
+            margin-bottom: 25px;
+        }
+
+        .parameter {
+            margin-bottom: 15px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            transition: var(--transition);
+        }
+
+        .parameter:hover {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .parameter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .parameter-name {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .parameter-weight {
+            font-size: 0.9rem;
+            opacity: 0.8;
+            background: rgba(0, 0, 0, 0.3);
+            padding: 3px 8px;
+            border-radius: 12px;
+        }
+
+        .slider-container {
+            margin-top: 10px;
+        }
+
+        .slider-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-bottom: 5px;
+        }
+
+        .slider {
+            width: 100%;
+            height: 8px;
+            -webkit-appearance: none;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            outline: none;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary);
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .slider::-webkit-slider-thumb:hover {
+            background: var(--primary-dark);
+            transform: scale(1.1);
+        }
+
+        .value-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 5px;
+        }
+
+        .value-number {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .impact-indicator {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.8rem;
+        }
+
+        .impact-positive {
+            color: var(--success);
+        }
+
+        .impact-negative {
+            color: var(--error);
+        }
+
+        .impact-neutral {
+            color: var(--warning);
+        }
+
+        .score-display {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+        }
+
+        .score-value {
+            font-size: 4rem;
+            font-weight: 800;
+            margin: 10px 0;
+            text-shadow: 0 0 20px currentColor;
+        }
+
+        .score-label {
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+
+        .success-high {
+            color: var(--success);
+        }
+
+        .success-medium {
+            color: var(--warning);
+        }
+
+        .success-low {
+            color: var(--error);
+        }
+
+        .progress-container {
+            margin-top: 20px;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+            border-radius: 6px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            opacity: 0.8;
+        }
+
+        .recommendations {
+            margin-top: 30px;
+        }
+
+        .recommendation {
+            background: rgba(0, 229, 255, 0.1);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .recommendation-icon {
+            font-size: 1.2rem;
+        }
+
+        .breakdown {
+            margin-top: 30px;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .breakdown-name {
+            font-weight: 500;
+        }
+
+        .breakdown-score {
+            font-weight: 700;
+            color: var(--accent);
+        }
+
+        .breakdown-bar {
+            flex-grow: 1;
+            height: 6px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 3px;
+            margin: 0 15px;
+            overflow: hidden;
+        }
+
+        .breakdown-fill {
+            height: 100%;
+            background: var(--primary);
+            border-radius: 3px;
+            width: 0%;
+            transition: width 0.5s ease;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            box-shadow: var(--shadow);
+            flex: 1;
+            justify-content: center;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
+        }
+
+        .btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: var(--text-dark);
+        }
+
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .stars {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background-color: white;
+            border-radius: 50%;
+            animation: twinkle 5s infinite;
+        }
+
+        @keyframes twinkle {
+            0%, 100% { opacity: 0.2; }
+            50% { opacity: 1; }
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 40px;
+            padding: 20px;
+            opacity: 0.7;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="stars" id="stars"></div>
+
+    <div class="container">
+        <header>
+            <h1>Rocket Success Enhancement Index (RSEI)</h1>
+            <p class="subtitle">Evaluate the probability of your rocket reaching its target altitude successfully by adjusting the parameters below.</p>
+        </header>
+
+        <div class="calculator-grid">
+            <div class="input-panel">
+                <h2 class="panel-title">🚀 Rocket Configuration</h2>
+                
+                <div class="parameter-group">
+                    <!-- 1. Fuel/Propellant Efficiency -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Fuel/Propellant Efficiency</div>
+                            <div class="parameter-weight">Weight: 15%</div>
+                        </div>
+                        <p class="parameter-desc">Type, mass, burn rate, and impact on overall rocket weight.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Poor</span>
+                                <span>Optimal</span>
+                                <span>Excellent</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="7" class="slider" id="fuel-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="fuel-value">7</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 2. Engine Thrust-to-Weight Ratio -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Engine Thrust-to-Weight Ratio</div>
+                            <div class="parameter-weight">Weight: 12%</div>
+                        </div>
+                        <p class="parameter-desc">Must exceed 1 to lift off, with efficiency penalties for excess or insufficient thrust.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Insufficient</span>
+                                <span>Optimal</span>
+                                <span>Excessive</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="8" class="slider" id="thrust-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="thrust-value">8</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 3. Payload Mass Fraction -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Payload Mass Fraction</div>
+                            <div class="parameter-weight">Weight: 10%</div>
+                        </div>
+                        <p class="parameter-desc">Higher payload reduces fuel efficiency; balance is required.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Too Low</span>
+                                <span>Balanced</span>
+                                <span>Too High</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="6" class="slider" id="payload-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="payload-value">6</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 4. Aerodynamic Drag Coefficient -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Aerodynamic Drag Coefficient</div>
+                            <div class="parameter-weight">Weight: 8%</div>
+                        </div>
+                        <p class="parameter-desc">Shape and design efficiency in reducing atmospheric resistance.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>High Drag</span>
+                                <span>Efficient</span>
+                                <span>Streamlined</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="7" class="slider" id="aero-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="aero-value">7</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 5. Stage Separation Efficiency -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Stage Separation Efficiency</div>
+                            <div class="parameter-weight">Weight: 10%</div>
+                        </div>
+                        <p class="parameter-desc">Proper timing of stage drops reduces dead weight.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Poor</span>
+                                <span>Good</span>
+                                <span>Optimal</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="7" class="slider" id="stage-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="stage-value">7</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 6. Guidance & Control Accuracy -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Guidance & Control Accuracy</div>
+                            <div class="parameter-weight">Weight: 12%</div>
+                        </div>
+                        <p class="parameter-desc">Sensors, gyros, and computers to minimize trajectory errors.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Basic</span>
+                                <span>Advanced</span>
+                                <span>Precision</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="8" class="slider" id="guidance-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="guidance-value">8</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 7. Structural Integrity & Materials -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Structural Integrity & Materials</div>
+                            <div class="parameter-weight">Weight: 10%</div>
+                        </div>
+                        <p class="parameter-desc">Lightweight yet strong materials improve efficiency.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Weak</span>
+                                <span>Standard</span>
+                                <span>Advanced</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="7" class="slider" id="structure-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="structure-value">7</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 8. Environmental Conditions -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Environmental Conditions</div>
+                            <div class="parameter-weight">Weight: 8%</div>
+                        </div>
+                        <p class="parameter-desc">Wind, weather, and launch timing affecting performance.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Poor</span>
+                                <span>Average</span>
+                                <span>Optimal</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="6" class="slider" id="environment-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="environment-value">6</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 9. Cost-to-Efficiency Ratio -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Cost-to-Efficiency Ratio</div>
+                            <div class="parameter-weight">Weight: 10%</div>
+                        </div>
+                        <p class="parameter-desc">Tradeoff between resource use and mission success.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Inefficient</span>
+                                <span>Balanced</span>
+                                <span>Optimal</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="5" class="slider" id="cost-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="cost-value">5</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Medium</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- 10. Safety & Redundancy Features -->
+                    <div class="parameter">
+                        <div class="parameter-header">
+                            <div class="parameter-name">Safety & Redundancy Features</div>
+                            <div class="parameter-weight">Weight: 5%</div>
+                        </div>
+                        <p class="parameter-desc">Backup systems, fuel margins, and reliability checks.</p>
+                        <div class="slider-container">
+                            <div class="slider-labels">
+                                <span>Minimal</span>
+                                <span>Standard</span>
+                                <span>Maximum</span>
+                            </div>
+                            <input type="range" min="0" max="10" value="7" class="slider" id="safety-slider">
+                            <div class="value-display">
+                                <span class="value-number" id="safety-value">7</span>
+                                <span class="impact-indicator">
+                                    <span class="impact-neutral">Impact: Low</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="action-buttons">
+                    <button class="btn btn-primary" id="calculate-btn">
+                        <span>🚀</span> Calculate RSEI Score
+                    </button>
+                    <button class="btn btn-secondary" id="reset-btn">
+                        <span>🔄</span> Reset Values
+                    </button>
+                </div>
+            </div>
+            
+            <div class="results-panel">
+                <h2 class="panel-title">📊 Mission Success Analysis</h2>
+                
+                <div class="score-display">
+                    <div class="score-label">Rocket Success Enhancement Index</div>
+                    <div class="score-value" id="rsei-score">0</div>
+                    <div class="score-label" id="success-probability">Mission Success Probability: 0%</div>
+                    
+                    <div class="progress-container">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progress-fill"></div>
+                        </div>
+                        <div class="progress-text">
+                            <span>Low Success</span>
+                            <span id="current-score">0</span>
+                            <span>High Success</span>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="recommendations">
+                    <h3 class="panel-title">💡 Improvement Recommendations</h3>
+                    <div class="recommendation" id="recommendation-1">
+                        <span class="recommendation-icon">🚀</span>
+                        <span>Adjust parameters to see recommendations for improving your rocket's success probability.</span>
+                    </div>
+                    <div class="recommendation" id="recommendation-2">
+                        <span class="recommendation-icon">🔧</span>
+                        <span>Focus on parameters with the lowest scores to maximize improvement.</span>
+                    </div>
+                </div>
+                
+                <div class="breakdown">
+                    <h3 class="panel-title">📈 Parameter Breakdown</h3>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Fuel/Propellant Efficiency</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-fuel"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-fuel-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Engine Thrust-to-Weight</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-thrust"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-thrust-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Payload Mass Fraction</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-payload"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-payload-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Aerodynamic Drag</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-aero"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-aero-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Stage Separation</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-stage"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-stage-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Guidance & Control</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-guidance"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-guidance-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Structural Integrity</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-structure"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-structure-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Environmental Conditions</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-environment"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-environment-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Cost-to-Efficiency</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-cost"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-cost-score">0</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span class="breakdown-name">Safety & Redundancy</span>
+                        <div class="breakdown-bar">
+                            <div class="breakdown-fill" id="breakdown-safety"></div>
+                        </div>
+                        <span class="breakdown-score" id="breakdown-safety-score">0</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>Rocket Success Enhancement Index (RSEI) Calculator | Designed for educational purposes</p>
+        </footer>
+    </div>
+
+    <script>
+        // Create starfield background
+        function createStars() {
+            const starsContainer = document.getElementById('stars');
+            const starCount = 150;
+            
+            for (let i = 0; i < starCount; i++) {
+                const star = document.createElement('div');
+                star.classList.add('star');
+                
+                const size = Math.random() * 3;
+                star.style.width = `${size}px`;
+                star.style.height = `${size}px`;
+                
+                star.style.left = `${Math.random() * 100}%`;
+                star.style.top = `${Math.random() * 100}%`;
+                
+                star.style.animationDelay = `${Math.random() * 5}s`;
+                
+                starsContainer.appendChild(star);
+            }
+        }
+
+        // Parameter weights
+        const weights = {
+            fuel: 0.15,
+            thrust: 0.12,
+            payload: 0.10,
+            aero: 0.08,
+            stage: 0.10,
+            guidance: 0.12,
+            structure: 0.10,
+            environment: 0.08,
+            cost: 0.10,
+            safety: 0.05
+        };
+
+        // DOM elements
+        const sliders = {
+            fuel: document.getElementById('fuel-slider'),
+            thrust: document.getElementById('thrust-slider'),
+            payload: document.getElementById('payload-slider'),
+            aero: document.getElementById('aero-slider'),
+            stage: document.getElementById('stage-slider'),
+            guidance: document.getElementById('guidance-slider'),
+            structure: document.getElementById('structure-slider'),
+            environment: document.getElementById('environment-slider'),
+            cost: document.getElementById('cost-slider'),
+            safety: document.getElementById('safety-slider')
+        };
+
+        const valueDisplays = {
+            fuel: document.getElementById('fuel-value'),
+            thrust: document.getElementById('thrust-value'),
+            payload: document.getElementById('payload-value'),
+            aero: document.getElementById('aero-value'),
+            stage: document.getElementById('stage-value'),
+            guidance: document.getElementById('guidance-value'),
+            structure: document.getElementById('structure-value'),
+            environment: document.getElementById('environment-value'),
+            cost: document.getElementById('cost-value'),
+            safety: document.getElementById('safety-value')
+        };
+
+        const breakdownScores = {
+            fuel: document.getElementById('breakdown-fuel-score'),
+            thrust: document.getElementById('breakdown-thrust-score'),
+            payload: document.getElementById('breakdown-payload-score'),
+            aero: document.getElementById('breakdown-aero-score'),
+            stage: document.getElementById('breakdown-stage-score'),
+            guidance: document.getElementById('breakdown-guidance-score'),
+            structure: document.getElementById('breakdown-structure-score'),
+            environment: document.getElementById('breakdown-environment-score'),
+            cost: document.getElementById('breakdown-cost-score'),
+            safety: document.getElementById('breakdown-safety-score')
+        };
+
+        const breakdownBars = {
+            fuel: document.getElementById('breakdown-fuel'),
+            thrust: document.getElementById('breakdown-thrust'),
+            payload: document.getElementById('breakdown-payload'),
+            aero: document.getElementById('breakdown-aero'),
+            stage: document.getElementById('breakdown-stage'),
+            guidance: document.getElementById('breakdown-guidance'),
+            structure: document.getElementById('breakdown-structure'),
+            environment: document.getElementById('breakdown-environment'),
+            cost: document.getElementById('breakdown-cost'),
+            safety: document.getElementById('breakdown-safety')
+        };
+
+        const rseiScore = document.getElementById('rsei-score');
+        const successProbability = document.getElementById('success-probability');
+        const progressFill = document.getElementById('progress-fill');
+        const currentScore = document.getElementById('current-score');
+        const calculateBtn = document.getElementById('calculate-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const recommendation1 = document.getElementById('recommendation-1');
+        const recommendation2 = document.getElementById('recommendation-2');
+
+        // Initialize the app
+        document.addEventListener('DOMContentLoaded', function() {
+            createStars();
+            initializeSliders();
+            calculateRSEI();
+            
+            calculateBtn.addEventListener('click', calculateRSEI);
+            resetBtn.addEventListener('click', resetValues);
+        });
+
+        // Initialize sliders
+        function initializeSliders() {
+            for (const key in sliders) {
+                if (sliders.hasOwnProperty(key)) {
+                    sliders[key].addEventListener('input', function() {
+                        valueDisplays[key].textContent = this.value;
+                        calculateRSEI();
+                    });
+                }
+            }
+        }
+
+        // Calculate RSEI score
+        function calculateRSEI() {
+            let totalScore = 0;
+            let parameterScores = {};
+            
+            // Calculate weighted scores
+            for (const key in sliders) {
+                if (sliders.hasOwnProperty(key)) {
+                    const score = parseInt(sliders[key].value);
+                    const weightedScore = score * weights[key];
+                    parameterScores[key] = weightedScore;
+                    totalScore += weightedScore;
+                }
+            }
+            
+            // Convert to 0-100 scale
+            const finalScore = Math.round(totalScore * 10);
+            
+            // Update display
+            rseiScore.textContent = finalScore;
+            currentScore.textContent = finalScore;
+            progressFill.style.width = `${finalScore}%`;
+            
+            // Update success probability
+            let probability = '';
+            if (finalScore >= 85) {
+                probability = 'High';
+                rseiScore.className = 'score-value success-high';
+            } else if (finalScore >= 70) {
+                probability = 'Good';
+                rseiScore.className = 'score-value success-medium';
+            } else if (finalScore >= 50) {
+                probability = 'Moderate';
+                rseiScore.className = 'score-value success-medium';
+            } else {
+                probability = 'Low';
+                rseiScore.className = 'score-value success-low';
+            }
+            
+            successProbability.textContent = `Mission Success Probability: ${probability} (${finalScore}%)`;
+            
+            // Update breakdown
+            for (const key in parameterScores) {
+                if (parameterScores.hasOwnProperty(key)) {
+                    const score = Math.round(parameterScores[key] * 10);
+                    breakdownScores[key].textContent = score;
+                    breakdownBars[key].style.width = `${score}%`;
+                }
+            }
+            
+            // Generate recommendations
+            generateRecommendations(parameterScores);
+        }
+
+        // Generate improvement recommendations
+        function generateRecommendations(scores) {
+            // Find the three lowest scoring parameters
+            const sortedScores = Object.entries(scores)
+                .sort((a, b) => a[1] - b[1])
+                .slice(0, 3);
+            
+            const recommendations = {
+                fuel: "Consider optimizing fuel type and burn rate for better efficiency. High-performance propellants can significantly improve thrust-to-weight ratio.",
+                thrust: "Ensure your thrust-to-weight ratio is between 1.2 and 2.0 for optimal performance. Too much thrust wastes fuel, too little may prevent orbit.",
+                payload: "Balance your payload mass with fuel capacity. Consider lightweight materials or reducing non-essential payload to improve efficiency.",
+                aero: "Streamline your rocket design to reduce atmospheric drag. Consider nose cone shape and fin placement for better aerodynamics.",
+                stage: "Optimize stage separation timing and mechanisms. Proper staging can significantly reduce dead weight during ascent.",
+                guidance: "Upgrade guidance systems with better sensors and computers. Precision navigation reduces fuel consumption and improves trajectory.",
+                structure: "Use advanced composite materials to reduce weight while maintaining structural integrity. Carbon fiber and titanium alloys are excellent choices.",
+                environment: "Launch during optimal weather conditions. Consider wind patterns, temperature, and atmospheric density for best performance.",
+                cost: "Evaluate cost-benefit tradeoffs. Sometimes investing in higher-quality components yields better long-term mission success.",
+                safety: "Implement redundancy in critical systems. Backup power, multiple computers, and emergency abort systems improve mission reliability."
+            };
+            
+            if (sortedScores.length > 0) {
+                const firstRec = recommendations[sortedScores[0][0]];
+                recommendation1.innerHTML = `<span class="recommendation-icon">🚀</span><span>${firstRec}</span>`;
+                
+                if (sortedScores.length > 1) {
+                    const secondRec = recommendations[sortedScores[1][0]];
+                    recommendation2.innerHTML = `<span class="recommendation-icon">🔧</span><span>${secondRec}</span>`;
+                }
+            }
+        }
+
+        // Reset all values to default
+        function resetValues() {
+            sliders.fuel.value = 7;
+            sliders.thrust.value = 8;
+            sliders.payload.value = 6;
+            sliders.aero.value = 7;
+            sliders.stage.value = 7;
+            sliders.guidance.value = 8;
+            sliders.structure.value = 7;
+            sliders.environment.value = 6;
+            sliders.cost.value = 5;
+            sliders.safety.value = 7;
+            
+            for (const key in valueDisplays) {
+                if (valueDisplays.hasOwnProperty(key)) {
+                    valueDisplays[key].textContent = sliders[key].value;
+                }
+            }
+            
+            calculateRSEI();
+        }
+    </script>
+</body>
+</html>

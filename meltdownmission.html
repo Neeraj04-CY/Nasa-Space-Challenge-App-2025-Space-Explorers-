@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌍 Meltdown Mission + IKS + Satellite Quizzes</title>
+<style>
+body {margin:0; font-family:'Poppins',sans-serif; background: radial-gradient(circle at top,#00111a,#000); color:white; text-align:center; overflow-x:hidden;}
+h1{margin-top:20px;color:#00e0ff;}
+#earth {width:300px; height:300px; margin:20px auto; border-radius:50%; background-image: url('https://upload.wikimedia.org/wikipedia/commons/9/97/The_Earth_seen_from_Apollo_17.jpg'); background-size:cover; background-position:center; box-shadow:0 0 40px rgba(0,200,255,0.5); position:relative; transition:filter 1s ease,transform 0.5s ease;}
+.bar-container{width:70%; margin:15px auto; background:rgba(255,255,255,0.1); border-radius:20px; overflow:hidden; height:20px;}
+.bar{width:50%; height:100%; background:linear-gradient(90deg,#00ff55,#ff0000); transition:width 1s ease;}
+#status{margin-top:10px;font-size:18px;}
+.choices{display:flex;justify-content:center;gap:15px;flex-wrap:wrap;margin-top:20px;}
+button{background:linear-gradient(90deg,#00e0ff,#0066ff); border:none; color:white; font-size:16px; padding:10px 20px; border-radius:25px; cursor:pointer; transition:transform 0.2s,background 0.3s;}
+button:hover{transform:scale(1.1); background:linear-gradient(90deg,#00ffcc,#0099ff);}
+#msg{margin-top:15px;font-size:16px;color:#00ffcc;min-height:24px;}
+.iks-fact{margin-top:15px; padding:8px 12px; background:rgba(0,200,255,0.2); border-radius:12px; cursor:pointer; display:inline-block; transition:transform 0.2s,background 0.3s;}
+.iks-fact:hover{transform:scale(1.05); background:rgba(0,255,200,0.3);}
+#iks-popup, #quiz-popup{display:none; position:fixed; top:50%; left:50%; transform:translate(-50%,-50%); background:#00111a; padding:20px 30px; border-radius:20px; box-shadow:0 0 20px rgba(0,255,255,0.5); max-width:80%; color:white; z-index:1000;}
+#iks-popup button, #quiz-popup button{margin-top:15px;}
+.satellite{width:25px; height:25px; background:yellow; border-radius:50%; position:absolute; cursor:pointer; box-shadow:0 0 10px rgba(255,255,0,0.8); transform-origin: -150px center;}
+footer{margin-top:25px;color:#888;font-size:14px;}
+.quiz-option{margin:5px; padding:8px 12px; border-radius:12px; background:rgba(0,255,255,0.2); cursor:pointer;}
+.quiz-option:hover{background:rgba(0,255,255,0.4);}
+</style>
+</head>
+<body>
+
+<header style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(0, 17, 26, 0.8); margin-bottom: 20px;">
+    <a href="index.html" style="color: #00e0ff; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 8px;" aria-label="Back to home">
+        ⬅️ Space Explorers
+    </a>
+    <div style="color: #00e0ff; font-size: 14px;">Game • Meltdown Mission</div>
+</header>
+
+<h1>🌍 Meltdown Mission + IKS + Satellite Quizzes</h1>
+
+<div id="earth"></div>
+
+<div class="bar-container">
+  <div class="bar" id="tempBar"></div>
+</div>
+
+<div id="status">Level: <span id="level">1</span> | Temperature: <span id="temp">20.0°C</span> | Score: <span id="score">0</span></div>
+
+<div class="choices">
+  <button onclick="takeAction('renewable')">☀️ Invest in Renewables</button>
+  <button onclick="takeAction('forest')">🌳 Reforest Planet</button>
+  <button onclick="takeAction('delay')">🕐 Delay Action</button>
+</div>
+
+<div id="msg"></div>
+<div id="iks-facts-container"></div>
+
+<div id="iks-popup"><div id="popup-content"></div><button onclick="closePopup()">Close</button></div>
+<div id="quiz-popup"><div id="quiz-content"></div><button onclick="closeQuiz()">Close</button></div>
+
+<footer>NASA-inspired visuals + Indian Knowledge System 🌟</footer>
+
+<script>
+const earth=document.getElementById("earth");
+const tempDisplay=document.getElementById("temp");
+const bar=document.getElementById("tempBar");
+const msg=document.getElementById("msg");
+const factsContainer=document.getElementById("iks-facts-container");
+const popup=document.getElementById("iks-popup");
+const popupContent=document.getElementById("popup-content");
+const quizPopup=document.getElementById("quiz-popup");
+const quizContent=document.getElementById("quiz-content");
+const levelDisplay=document.getElementById("level");
+const scoreDisplay=document.getElementById("score");
+
+let globalTemp=20,gameOver=false,level=1,score=0,satellites=[],satelliteAngles=[];
+
+// IKS facts
+const iksFacts=[
+  {title:"Aryabhata – Ancient Astronomy", detail:"📜 Aryabhata calculated planetary positions without telescopes!"},
+  {title:"Forest & Balance", detail:"🌳 Ancient texts emphasize protecting forests for environmental balance."},
+  {title:"Varahamihira – Celestial Knowledge", detail:"🔭 Varahamihira described eclipses & planetary motion."},
+  {title:"Water Management", detail:"💧 Vedic texts include sustainable water practices."},
+  {title:"Ayurveda & Harmony", detail:"☀️ Ayurveda teaches balance with nature & holistic health."}
+];
+
+// Quiz questions for satellites
+const satelliteQuizzes=[
+  {q:"Which energy source reduces global warming?",options:["Coal","Solar","Petrol"],answer:"Solar",points:5,temp:-0.5},
+  {q:"Who calculated Earth's circumference in ancient India?",options:["Aryabhata","Newton","Einstein"],answer:"Aryabhata",points:5,temp:-0.5},
+  {q:"Planting trees helps by?",options:["Increasing CO2","Reducing CO2","No effect"],answer:"Reducing CO2",points:5,temp:-0.7},
+  {q:"Varahamihira is famous for?",options:["Ayurveda","Astronomy","Mathematics"],answer:"Astronomy",points:5,temp:-0.5},
+];
+
+// Initialize game
+function init(){updateUI(); showIKSFacts(); spawnSatellites(); animateSatellites();}
+
+// Display IKS facts
+function showIKSFacts(){factsContainer.innerHTML=""; iksFacts.forEach(fact=>{const div=document.createElement("div"); div.classList.add("iks-fact"); div.textContent=fact.title; div.onclick=()=>showPopup(fact.detail); factsContainer.appendChild(div);});}
+
+// Popups
+function showPopup(detail){popupContent.textContent=detail; popup.style.display="block";}
+function closePopup(){popup.style.display="none";}
+function showQuiz(quiz){let html=`<p>${quiz.q}</p>`; quiz.options.forEach(opt=>{html+=`<div class="quiz-option" onclick="answerQuiz('${opt}','${quiz.answer}',${quiz.points},${quiz.temp},this)">${opt}</div>`}); quizContent.innerHTML=html; quizPopup.style.display="block";}
+function closeQuiz(){quizPopup.style.display="none";}
+
+// Spawn satellites
+function spawnSatellites(){clearSatellites(); satellites=[]; satelliteAngles=[]; for(let i=0;i<level+2;i++){const sat=document.createElement("div"); sat.classList.add("satellite"); sat.onclick=()=>collectSatelliteQuiz(sat); earth.appendChild(sat); satellites.push(sat); satelliteAngles.push(Math.random()*360);}}
+
+// Clear satellites
+function clearSatellites(){satellites.forEach(s=>s.remove()); satellites=[]; satelliteAngles=[];}
+
+// Collect satellite quiz
+function collectSatelliteQuiz(sat){if(gameOver) return; const quiz=satelliteQuizzes[Math.floor(Math.random()*satelliteQuizzes.length)]; showQuiz(quiz); sat.remove(); satellites=satellites.filter(s=>s!==sat); satelliteAngles.pop();}
+
+// Answer quiz
+function answerQuiz(selected,correct,pts,tempChange,elem){
+  if(selected===correct){score+=pts; globalTemp+=tempChange; msg.textContent=`✅ Correct! +${pts} points, Temp ${tempChange}°C`; elem.style.background="green";}
+  else{msg.textContent=`❌ Wrong! No points`; elem.style.background="red";}
+  updateUI();
+  checkLevel(); closeQuiz();
+}
+
+// Animate satellites
+function animateSatellites(){if(gameOver) return; satellites.forEach((sat,i)=>{satelliteAngles[i]+=0.5+0.1*level; const angle=satelliteAngles[i]; const radius=170; sat.style.left=`${150+radius*Math.cos(angle*Math.PI/180)}px`; sat.style.top=`${150+radius*Math.sin(angle*Math.PI/180)}px`;}); requestAnimationFrame(animateSatellites);}
+
+// Player actions
+function takeAction(action){if(gameOver) return; let change=0; let actionMsg=""; if(action==="renewable"){change=-0.5; actionMsg="✅ Renewable energy adopted! Cooling Earth..."; animateEarth('cool');} if(action==="forest"){change=-0.7; actionMsg="🌲 Forests growing — carbon absorbed!"; animateEarth('cool');} if(action==="delay"){change=+0.8; actionMsg="⚠️ Delayed action — greenhouse gases rising!"; animateEarth('heat');} globalTemp+=change; score+=Math.max(0,5-change*5); updateUI(); msg.textContent=actionMsg; checkLevel(); checkEnd();}
+
+// Update UI
+function updateUI(){tempDisplay.textContent=`${globalTemp.toFixed(1)}°C`; levelDisplay.textContent=level; scoreDisplay.textContent=score; const barWidth=Math.min(100,Math.max(0,(globalTemp-10)*5)); bar.style.width=barWidth+"%"; if(globalTemp<16){earth.style.filter="brightness(1.2) saturate(1.1)";} else if(globalTemp<23){earth.style.filter="brightness(1)";} else{earth.style.filter="brightness(0.8) sepia(0.6)";}}
+
+// Earth animation
+function animateEarth(type){if(type==='cool'){earth.style.transform="scale(1.05)"; setTimeout(()=>earth.style.transform="scale(1)",500);} else{earth.style.transform="scale(0.95)"; setTimeout(()=>earth.style.transform="scale(1)",500);}}
+
+// Level up
+function checkLevel(){if(score>=level*15){level++; msg.textContent=`🌟 Level Up! Welcome to Level ${level}`; globalTemp-=1; updateUI(); spawnSatellites();}}
+
+// Game over
+function checkEnd(){if(globalTemp>=25){msg.textContent="🔥 Earth has entered Meltdown! Game Over."; gameOver=true; earth.style.transform="scale(1.1)";} else if(globalTemp<=14){msg.textContent="❄️ Earth is freezing — balance needed!";}}
+
+init();
+</script>
+</body>
+</html>

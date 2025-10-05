@@ -1,0 +1,290 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🛰️ NASA Mars Photo Quiz - Space Explorers</title>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: radial-gradient(circle at top, #0d1335, #020412);
+      --accent: #00b4ff;
+      --text: #f2f6ff;
+      --card: #101737;
+      --border: #2d3b78;
+    }
+    body {
+      font-family: 'Nunito', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 20px;
+      background: #090e26;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    header .logo {
+      color: var(--accent);
+      font-weight: 700;
+      text-decoration: none;
+    }
+    main {
+      padding: 20px;
+      max-width: 900px;
+      margin: auto;
+    }
+    h2 {
+      color: var(--accent);
+      text-align: center;
+      font-family: 'Fredoka', sans-serif;
+      font-size: 1.8rem;
+    }
+    .quiz-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-top: 20px;
+      box-shadow: 0 0 20px #0004;
+      transition: transform 0.3s;
+    }
+    .quiz-card:hover { transform: scale(1.01); }
+
+    .img-wrap {
+      background: #0f1430;
+      border-radius: 12px;
+      display: grid;
+      place-items: center;
+      min-height: 320px;
+      overflow: hidden;
+    }
+    .img-wrap img {
+      max-width: 100%;
+      border-radius: 12px;
+      transition: transform 0.5s ease;
+    }
+    .img-wrap img:hover { transform: scale(1.05); }
+
+    .inputs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+      margin-top: 12px;
+      justify-content: center;
+    }
+    .kinput {
+      background: #0f1430;
+      border: 2px solid #4961a8;
+      border-radius: 10px;
+      padding: 8px 10px;
+      color: #c7d1ff;
+    }
+    .btn {
+      background: var(--accent);
+      border: none;
+      color: #fff;
+      padding: 8px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 700;
+      transition: 0.2s;
+    }
+    .btn:hover { background: #0090d6; transform: translateY(-2px); }
+
+    .options {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 12px;
+    }
+    .option-btn {
+      background: #1c2757;
+      border: 2px solid #2d3b78;
+      color: #f2f6ff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: 0.3s;
+    }
+    .option-btn:hover { background: var(--accent); }
+
+    .score {
+      font-weight: 700;
+      font-size: 18px;
+      color: #ffd86b;
+    }
+    footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 14px;
+      color: #ccc;
+      border-top: 1px solid var(--border);
+      margin-top: 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html" class="logo" aria-label="Back to home">⬅️ Space Explorers</a>
+    <div>NASA Mars Photo Quiz</div>
+  </header>
+
+  <main>
+    <h2>📸 Which Camera Captured This View?</h2>
+    <div class="quiz-card">
+      <div class="inputs">
+        <input id="apiKey" class="kinput" type="text" placeholder="API Key (leave empty for DEMO_KEY)">
+        <button class="btn" id="saveKey">Save</button>
+        <button class="btn" id="nextPhoto">Next Photo 🚀</button>
+        <div class="score" id="quizScore">Score: 0</div>
+      </div>
+
+      <div class="img-wrap" id="imgWrap">
+        <span style="color:#c7d1ff">Press “Next Photo” to begin your mission.</span>
+      </div>
+
+      <div class="facts">
+        <h3>Question:</h3>
+        <p id="question">Guess the **Camera** that took this image on Mars:</p>
+        <div class="options" id="options"></div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    Powered by NASA Mars Rover Photos API · <span style="color:var(--accent)">#SpaceExplorers</span>
+  </footer>
+
+  <script>
+    const imgWrap = document.getElementById('imgWrap');
+    const optionsDiv = document.getElementById('options');
+    const scoreDisplay = document.getElementById('quizScore');
+    const apiKeyInput = document.getElementById('apiKey');
+    const questionText = document.getElementById('question');
+
+    let userKey = localStorage.getItem('nasaKey') || 'DEMO_KEY';
+    let score = 0;
+
+    // A comprehensive list of common cameras across all three rovers
+    const allCommonCameras = [
+      { name: 'Front Hazcam', abbr: 'FHAZ' },
+      { name: 'Rear Hazcam', abbr: 'RHAZ' },
+      { name: 'Navcam', abbr: 'NAVCAM' },
+      { name: 'Pancam', abbr: 'PANCAM' }, // Opportunity/Spirit only
+      { name: 'Mastcam', abbr: 'MAST' }, // Curiosity only
+      { name: 'Minerva', abbr: 'MINITES' }, // Spirit only (Mini-TES)
+    ];
+
+    document.getElementById('saveKey').onclick = () => {
+      const key = apiKeyInput.value.trim();
+      if (key) {
+        userKey = key;
+        localStorage.setItem('nasaKey', key);
+        alert('API Key saved!');
+      }
+    };
+
+    document.getElementById('nextPhoto').onclick = async () => {
+      imgWrap.innerHTML = '<span style="color:#999">Loading image...</span>';
+      optionsDiv.innerHTML = '';
+      questionText.textContent = 'Guess the **Camera** that took this image on Mars:'; // Reset question text
+      
+      try {
+        const rovers = ['Curiosity', 'Opportunity', 'Spirit'];
+        // Randomly select one of the three rovers for the API call
+        const chosenRover = rovers[Math.floor(Math.random() * rovers.length)];
+        const randomSol = Math.floor(Math.random() * 1000) + 100;
+
+        // Fetch photos from the selected rover
+        const url = `https://api.nasa.gov/mars-photos/api/v1/rovers/${chosenRover.toLowerCase()}/photos?sol=${randomSol}&api_key=${userKey}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.photos && data.photos.length > 0) {
+          // Select a random photo from the results
+          const photo = data.photos[Math.floor(Math.random() * data.photos.length)];
+          
+          // Display the image
+          imgWrap.innerHTML = `<img src="${photo.img_src}" alt="Mars by ${photo.rover.name}" />`;
+
+          const correctCameraName = photo.camera.full_name;
+          const correctCameraAbbr = photo.camera.name;
+          
+          // Generate options: correct answer + 3 other common cameras (if possible)
+          let optionsSet = new Set();
+          optionsSet.add(correctCameraName);
+
+          // Add up to 3 decoy options (using full name for consistency)
+          while (optionsSet.size < 4) {
+            const decoy = allCommonCameras[Math.floor(Math.random() * allCommonCameras.length)].name;
+            optionsSet.add(decoy);
+          }
+          
+          // Convert Set back to Array and shuffle
+          let allOptions = Array.from(optionsSet).sort(() => Math.random() - 0.5);
+          
+          // If the correct camera name wasn't one of the 'common' ones, make sure it is in the list
+          if (!allOptions.includes(correctCameraName)) {
+              allOptions.pop(); // Remove one random option
+              allOptions.push(correctCameraName); // Add the correct one
+              allOptions = allOptions.sort(() => Math.random() - 0.5); // Reshuffle
+          }
+
+          // Create option buttons
+          allOptions.forEach(cameraName => {
+            const btn = document.createElement('button');
+            btn.textContent = cameraName;
+            btn.className = 'option-btn';
+            
+            btn.onclick = () => {
+              // Disable all options after selection
+              Array.from(optionsDiv.children).forEach(b => b.disabled = true);
+              
+              if (cameraName === correctCameraName) {
+                score++;
+                scoreDisplay.textContent = `Score: ${score}`;
+                btn.style.background = '#22bb33'; // Green for correct
+                questionText.textContent = `✅ Correct! It was the ${correctCameraName} camera on the ${photo.rover.name} rover.`;
+              } else {
+                btn.style.background = '#ff3333'; // Red for incorrect
+                // Highlight the correct answer
+                Array.from(optionsDiv.children).find(b => b.textContent === correctCameraName).style.border = '2px solid #22bb33';
+                questionText.textContent = `❌ Incorrect. The correct camera was the ${correctCameraName} on the ${photo.rover.name} rover.`;
+              }
+              // Automatically move to the next photo after a short delay
+              setTimeout(() => document.getElementById('nextPhoto').click(), 2500);
+            };
+            optionsDiv.appendChild(btn);
+          });
+          
+        } else {
+          // If no photos were returned for the random sol/rover combination
+          imgWrap.innerHTML = `<span style="color:#999">No images available for that mission day on **${chosenRover}**. Trying another...</span>`;
+          // Automatically try again
+          setTimeout(() => document.getElementById('nextPhoto').click(), 1500);
+        }
+      } catch (err) {
+        console.error(err);
+        imgWrap.innerHTML = '<span style="color:#f44">Failed to fetch image. Check API Key or try again later.</span>';
+      }
+    };
+
+    // To make the image visible immediately on load, we can call nextPhoto once.
+    document.addEventListener('DOMContentLoaded', () => {
+        document.getElementById('nextPhoto').click();
+    });
+
+  </script>
+</body>
+</html>

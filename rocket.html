@@ -1,0 +1,2386 @@
+<!-- <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RocketLab Pro - Interactive Space Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #0d47a1;
+      --secondary: #ff4081;
+      --accent: #00e5ff;
+      --dark-bg: #0a0e17;
+      --dark-card: #131a2a;
+      --light-bg: #f5f7fa;
+      --light-card: #ffffff;
+      --success: #00c853;
+      --warning: #ff9100;
+      --error: #ff1744;
+      --text-light: #333333;
+      --text-dark: #e3f2fd;
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      --glow: 0 0 15px rgba(26, 115, 232, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: linear-gradient(135deg, var(--dark-bg) 0%, #1a237e 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: var(--transition);
+    }
+
+    body.light-mode {
+      background: linear-gradient(135deg, var(--light-bg) 0%, #bbdefb 100%);
+      color: var(--text-light);
+    }
+
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .star {
+      position: absolute;
+      background-color: white;
+      border-radius: 50%;
+      animation: twinkle 5s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    body.light-mode header {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      font-size: 2.2rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-dark);
+      backdrop-filter: blur(10px);
+    }
+
+    body.light-mode .btn-secondary {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-light);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .game-area {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 1024px) {
+      .game-area {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--dark-card);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    body.light-mode .panel {
+      background: var(--light-card);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    body.light-mode .panel-header {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .parts-tray {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .parts-tray {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .part {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: grab;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.light-mode .part {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      color: var(--text-light);
+    }
+
+    .part:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      border-color: var(--accent);
+    }
+
+    .part.dragging {
+      transform: scale(1.05) rotate(-3deg);
+      box-shadow: 0 0 20px var(--accent);
+      z-index: 100;
+    }
+
+    .part-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .part-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .part-desc {
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .rocket-stand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      min-height: 600px;
+      position: relative;
+    }
+
+    .slot {
+      width: 180px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    body.light-mode .slot {
+      background: rgba(0, 0, 0, 0.03);
+      border: 2px dashed rgba(0, 0, 0, 0.2);
+    }
+
+    .slot-label {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-bottom: 5px;
+    }
+
+    .slot-content {
+      font-weight: 600;
+    }
+
+    .slot.highlight {
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.1);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+    }
+
+    .slot.success {
+      border-color: var(--success);
+      background: rgba(0, 200, 83, 0.1);
+      animation: pop 0.5s;
+    }
+
+    .slot.error {
+      border-color: var(--error);
+      background: rgba(255, 23, 68, 0.1);
+      animation: shake 0.5s;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(-5px); }
+      25% { transform: translateX(5px); }
+      50% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+      100% { transform: translateX(0); }
+    }
+
+    .rocket-preview {
+      position: absolute;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 200px;
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    @media (max-width: 1200px) {
+      .rocket-preview {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        height: 300px;
+        margin-top: 30px;
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    .rocket-part {
+      width: 120px;
+      height: 0;
+      background: linear-gradient(90deg, #bdc3c7 0%, #2c3e50 100%);
+      border-radius: 10px 10px 0 0;
+      transition: height 0.5s ease;
+      position: relative;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .rocket-part.nose {
+      width: 80px;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(90deg, #8e9eab 0%, #eef2f3 100%);
+    }
+
+    .rocket-part.payload {
+      background: linear-gradient(90deg, #3498db 0%, #2c3e50 100%);
+    }
+
+    .rocket-part.tank {
+      background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+    }
+
+    .rocket-part.engine {
+      background: linear-gradient(90deg, #34495e 0%, #2c3e50 100%);
+    }
+
+    .rocket-part.fins {
+      width: 150px;
+      height: 0;
+      background: linear-gradient(90deg, #7f8c8d 0%, #95a5a6 100%);
+      border-radius: 0 0 10px 10px;
+      position: relative;
+    }
+
+    .rocket-part.fins::before, .rocket-part.fins::after {
+      content: '';
+      position: absolute;
+      width: 60px;
+      height: 40px;
+      background: inherit;
+      border-radius: 5px;
+    }
+
+    .rocket-part.fins::before {
+      top: -20px;
+      left: -50px;
+      transform: rotate(45deg);
+    }
+
+    .rocket-part.fins::after {
+      top: -20px;
+      right: -50px;
+      transform: rotate(-45deg);
+    }
+
+    .info-panel {
+      margin-top: 30px;
+    }
+
+    .fact-display {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: var(--transition);
+    }
+
+    body.light-mode .fact-display {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .fact-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      color: var(--accent);
+    }
+
+    .fact-text {
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .fact-source {
+      font-size: 0.85rem;
+      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quiz-panel {
+      background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    body.light-mode .quiz-panel {
+      background: linear-gradient(135deg, #e8eaf6 0%, #f3e5f5 100%);
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      color: var(--accent);
+    }
+
+    .quiz-question {
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-option {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    body.light-mode .quiz-option {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .quiz-option:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .quiz-option.correct {
+      background: rgba(0, 200, 83, 0.3);
+      border: 1px solid var(--success);
+    }
+
+    .quiz-option.incorrect {
+      background: rgba(255, 23, 68, 0.3);
+      border: 1px solid var(--error);
+    }
+
+    .quiz-feedback {
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .quiz-feedback.correct {
+      background: rgba(0, 200, 83, 0.2);
+      color: var(--success);
+      display: block;
+    }
+
+    .quiz-feedback.incorrect {
+      background: rgba(255, 23, 68, 0.2);
+      color: var(--error);
+      display: block;
+    }
+
+    .achievement {
+      position: fixed;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #ffd700 0%, #ffab00 100%);
+      color: #5d4037;
+      padding: 15px 25px;
+      border-radius: 50px;
+      box-shadow: 0 5px 25px rgba(255, 215, 0, 0.5);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      animation: slideDown 0.5s, slideUp 0.5s 2.5s forwards;
+    }
+
+    @keyframes slideDown {
+      from { top: -100px; opacity: 0; }
+      to { top: 100px; opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { top: 100px; opacity: 1; }
+      to { top: -100px; opacity: 0; }
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      border-radius: 3px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    body.light-mode footer {
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <div class="container">
+    <header>
+      <a href="index.html" class="logo" aria-label="Back to home">
+        <span class="logo-icon">⬅️</span>
+        <span>Space Explorers</span>
+      </a>
+      <div class="controls">
+        <button class="btn btn-secondary" id="sound-toggle">
+          <span>🔊</span> Sound
+        </button>
+        <button class="btn btn-secondary" id="theme-toggle">
+          <span>🌙</span> Theme
+        </button>
+        <button class="btn btn-primary" id="help-btn">
+          <span>❓</span> Help
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="game-area">
+        <div class="panel parts-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Rocket Components</h2>
+            <div class="progress-indicator">0/5</div>
+          </div>
+          <div class="parts-tray" id="parts-tray">
+            <div class="part" draggable="true" data-part="nose">
+              <div class="part-icon">🔻</div>
+              <div class="part-name">Nose Cone</div>
+              <div class="part-desc">Aerodynamic tip</div>
+            </div>
+            <div class="part" draggable="true" data-part="payload">
+              <div class="part-icon">📦</div>
+              <div class="part-name">Payload Bay</div>
+              <div class="part-desc">Carries cargo</div>
+            </div>
+            <div class="part" draggable="true" data-part="tank">
+              <div class="part-icon">⛽</div>
+              <div class="part-name">Fuel Tank</div>
+              <div class="part-desc">Propellant storage</div>
+            </div>
+            <div class="part" draggable="true" data-part="engine">
+              <div class="part-icon">🔥</div>
+              <div class="part-name">Engine</div>
+              <div class="part-desc">Provides thrust</div>
+            </div>
+            <div class="part" draggable="true" data-part="fins">
+              <div class="part-icon">✈️</div>
+              <div class="part-name">Fins</div>
+              <div class="part-desc">Flight stability</div>
+            </div>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="panel assembly-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Assembly Station</h2>
+            <div class="hint">Drag parts in correct order</div>
+          </div>
+          <div class="rocket-stand" id="rocket-stand">
+            <div class="slot" data-accept="nose">
+              <div class="slot-label">TOP</div>
+              <div class="slot-content">Nose Cone</div>
+            </div>
+            <div class="slot" data-accept="payload">
+              <div class="slot-label">SECTION 2</div>
+              <div class="slot-content">Payload Bay</div>
+            </div>
+            <div class="slot" data-accept="tank">
+              <div class="slot-label">SECTION 3</div>
+              <div class="slot-content">Fuel Tank</div>
+            </div>
+            <div class="slot" data-accept="engine">
+              <div class="slot-label">SECTION 4</div>
+              <div class="slot-content">Engine</div>
+            </div>
+            <div class="slot" data-accept="fins">
+              <div class="slot-label">BOTTOM</div>
+              <div class="slot-content">Fins</div>
+            </div>
+
+            <div class="rocket-preview">
+              <div class="rocket-part nose" id="preview-nose"></div>
+              <div class="rocket-part payload" id="preview-payload"></div>
+              <div class="rocket-part tank" id="preview-tank"></div>
+              <div class="rocket-part engine" id="preview-engine"></div>
+              <div class="rocket-part fins" id="preview-fins"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-panel">
+        <div class="panel fact-display" id="fact-display">
+          <div class="fact-title">
+            <span>💡</span>
+            <h3>Rocket Science Insight</h3>
+          </div>
+          <p class="fact-text" id="fact-text">Drag a rocket component to this area to learn about its function and importance.</p>
+          <div class="fact-source" id="fact-source">
+            <span>📚</span>
+            <span>Source: RocketLab Pro Knowledge Base</span>
+          </div>
+          <button class="btn btn-secondary" id="hear-fact" style="margin-top: 15px;">
+            <span>🔊</span> Hear This Fact
+          </button>
+        </div>
+
+        <div class="panel quiz-panel" id="quiz-panel">
+          <div class="quiz-header">
+            <span>🧠</span>
+            <h3>ISRO Space Quiz</h3>
+          </div>
+          <p class="quiz-question" id="quiz-question">Where is ISRO's main rocket launching site located?</p>
+          <div class="quiz-options" id="quiz-options">
+            <div class="quiz-option" data-correct="true">Sriharikota</div>
+            <div class="quiz-option" data-correct="false">Bangalore</div>
+            <div class="quiz-option" data-correct="false">Thiruvananthapuram</div>
+            <div class="quiz-option" data-correct="false">Pune</div>
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="completion-area" style="text-align: center; margin-top: 30px;">
+        <button class="btn btn-primary" id="launch-btn" style="display: none; padding: 15px 40px; font-size: 1.2rem;">
+          <span>🚀</span> Launch Your Rocket!
+        </button>
+      </div>
+    </main>
+
+    <footer>
+      <p>Tip: The nose cone helps the rocket cut through air, reducing drag during ascent!</p>
+    </footer>
+  </div>
+
+  <div class="achievement" id="achievement" style="display: none;">
+    <span>🏆</span>
+    <span>Achievement Unlocked: Rocket Scientist!</span>
+  </div>
+
+  <script>
+    // Create starfield background
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      const starCount = 150;
+      
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        
+        const size = Math.random() * 3;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', function() {
+      createStars();
+      initializeDragAndDrop();
+      initializeQuiz();
+      initializeThemeToggle();
+      initializeSoundToggle();
+      updateProgress();
+      
+      // Show initial fact
+      showFact('intro');
+    });
+
+    // Rocket part facts
+    const facts = {
+      intro: {
+        text: "Each rocket part has a specific function. Drag components to the assembly station to learn more about their roles in rocket science.",
+        source: "RocketLab Pro Educational Content"
+      },
+      nose: {
+        text: "The nose cone reduces aerodynamic drag and protects the payload during ascent through the atmosphere. Its carefully designed shape is crucial for efficient flight.",
+        source: "NASA - Rocket Aerodynamics"
+      },
+      payload: {
+        text: "The payload bay carries satellites, scientific instruments, or supplies. ISRO's PSLV rocket has launched over 300 satellites for 33 countries!",
+        source: "ISRO - PSLV Missions"
+      },
+      tank: {
+        text: "The fuel tank stores propellants like liquid hydrogen, kerosene, or solid fuel. The tank's weight, strength, and insulation are critical to mission success.",
+        source: "NASA - Rocket Propulsion"
+      },
+      engine: {
+        text: "The rocket engine provides thrust by burning fuel and ejecting exhaust at high speed. ISRO's Vikas engine powers many Indian rockets including PSLV and GSLV.",
+        source: "ISRO - Vikas Engine"
+      },
+      fins: {
+        text: "Fins provide aerodynamic stability, helping the rocket fly straight by counteracting unwanted rotation. Without fins, rockets would tumble out of control.",
+        source: "NASA - Rocket Stability"
+      }
+    };
+
+    // Quiz questions
+    const quizQuestions = [
+      {
+        question: "Where is ISRO's main rocket launching site located?",
+        options: ["Sriharikota", "Bangalore", "Thiruvananthapuram", "Pune"],
+        correct: 0,
+        fact: "The Satish Dhawan Space Centre in Sriharikota, Andhra Pradesh, is ISRO's primary spaceport."
+      },
+      {
+        question: "Which ISRO mission first landed on the Moon's south pole?",
+        options: ["Chandrayaan-1", "Chandrayaan-2", "Chandrayaan-3", "Mangalyaan"],
+        correct: 2,
+        fact: "Chandrayaan-3 made India the first country to successfully soft-land near the lunar south pole in 2023."
+      },
+      {
+        question: "What does PSLV stand for?",
+        options: [
+          "Polar Satellite Launch Vehicle",
+          "Payload Satellite Launch Vehicle", 
+          "Passenger Satellite Launch Vehicle",
+          "Powerful Space Launch Vehicle"
+        ],
+        correct: 0,
+        fact: "PSLV is India's most reliable rocket, used for launching satellites into polar and geosynchronous orbits."
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let correctParts = 0;
+
+    // Drag and drop functionality
+    function initializeDragAndDrop() {
+      const parts = document.querySelectorAll('.part');
+      const slots = document.querySelectorAll('.slot');
+      
+      parts.forEach(part => {
+        part.addEventListener('dragstart', handleDragStart);
+        part.addEventListener('dragend', handleDragEnd);
+        part.addEventListener('click', () => showFact(part.dataset.part));
+      });
+      
+      slots.forEach(slot => {
+        slot.addEventListener('dragover', handleDragOver);
+        slot.addEventListener('dragenter', handleDragEnter);
+        slot.addEventListener('dragleave', handleDragLeave);
+        slot.addEventListener('drop', handleDrop);
+      });
+    }
+
+    function handleDragStart(e) {
+      this.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', this.dataset.part);
+      showFact(this.dataset.part);
+    }
+
+    function handleDragEnd() {
+      this.classList.remove('dragging');
+      document.querySelectorAll('.slot').forEach(slot => {
+        slot.classList.remove('highlight');
+      });
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+    }
+
+    function handleDragEnter(e) {
+      e.preventDefault();
+      this.classList.add('highlight');
+    }
+
+    function handleDragLeave() {
+      this.classList.remove('highlight');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      this.classList.remove('highlight');
+      
+      const partType = e.dataTransfer.getData('text/plain');
+      const acceptType = this.dataset.accept;
+      
+      if (partType === acceptType) {
+        // Correct part placed
+        this.classList.add('success');
+        this.querySelector('.slot-content').textContent = document.querySelector(`[data-part="${partType}"] .part-name`).textContent;
+        
+        // Update rocket preview
+        const previewPart = document.getElementById(`preview-${partType}`);
+        previewPart.style.height = '80px';
+        
+        // Mark part as used
+        document.querySelector(`[data-part="${partType}"]`).style.opacity = '0.5';
+        document.querySelector(`[data-part="${partType}"]`).draggable = false;
+        
+        correctParts++;
+        updateProgress();
+        
+        // Show achievement if all parts are placed
+        if (correctParts === 5) {
+          showAchievement();
+          document.getElementById('launch-btn').style.display = 'inline-flex';
+        }
+        
+        // Show next quiz question after a delay
+        setTimeout(() => {
+          if (correctParts < 5) {
+            nextQuizQuestion();
+          }
+        }, 1000);
+      } else {
+        // Incorrect part placed
+        this.classList.add('error');
+      }
+      
+      // Remove animation classes after animation completes
+      setTimeout(() => {
+        this.classList.remove('success', 'error');
+      }, 500);
+    }
+
+    // Update progress indicator
+    function updateProgress() {
+      const progressFill = document.getElementById('progress-fill');
+      const progressIndicator = document.querySelector('.progress-indicator');
+      
+      const progress = (correctParts / 5) * 100;
+      progressFill.style.width = `${progress}%`;
+      progressIndicator.textContent = `${correctParts}/5`;
+    }
+
+    // Show fact information
+    function showFact(part) {
+      const fact = facts[part];
+      if (fact) {
+        document.getElementById('fact-text').textContent = fact.text;
+        document.getElementById('fact-source').innerHTML = `<span>📚</span><span>Source: ${fact.source}</span>`;
+      }
+    }
+
+    // Initialize quiz
+    function initializeQuiz() {
+      loadQuizQuestion();
+      
+      // Add event listeners to quiz options
+      document.querySelectorAll('.quiz-option').forEach(option => {
+        option.addEventListener('click', handleQuizAnswer);
+      });
+    }
+
+    function loadQuizQuestion() {
+      const question = quizQuestions[currentQuizIndex];
+      document.getElementById('quiz-question').textContent = question.question;
+      
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const optionElement = document.createElement('div');
+        optionElement.classList.add('quiz-option');
+        optionElement.textContent = option;
+        optionElement.dataset.index = index;
+        optionElement.addEventListener('click', handleQuizAnswer);
+        optionsContainer.appendChild(optionElement);
+      });
+      
+      document.getElementById('quiz-feedback').className = 'quiz-feedback';
+    }
+
+    function handleQuizAnswer(e) {
+      const selectedIndex = parseInt(e.currentTarget.dataset.index);
+      const question = quizQuestions[currentQuizIndex];
+      const feedback = document.getElementById('quiz-feedback');
+      
+      if (selectedIndex === question.correct) {
+        feedback.textContent = `✅ Correct! ${question.fact}`;
+        feedback.className = 'quiz-feedback correct';
+        e.currentTarget.classList.add('correct');
+      } else {
+        feedback.textContent = `❌ Incorrect. ${question.fact}`;
+        feedback.className = 'quiz-feedback incorrect';
+        e.currentTarget.classList.add('incorrect');
+        document.querySelectorAll('.quiz-option')[question.correct].classList.add('correct');
+      }
+      
+      // Disable further selections
+      document.querySelectorAll('.quiz-option').forEach(option => {
+        option.style.pointerEvents = 'none';
+      });
+      
+      // Move to next question after delay
+      setTimeout(() => {
+        currentQuizIndex = (currentQuizIndex + 1) % quizQuestions.length;
+        loadQuizQuestion();
+      }, 3000);
+    }
+
+    function nextQuizQuestion() {
+      currentQuizIndex = (currentQuizIndex + 1) % quizQuestions.length;
+      loadQuizQuestion();
+    }
+
+    // Theme toggle
+    function initializeThemeToggle() {
+      const themeToggle = document.getElementById('theme-toggle');
+      themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        themeToggle.querySelector('span').textContent = 
+          document.body.classList.contains('light-mode') ? '🌞' : '🌙';
+      });
+    }
+
+    // Sound toggle
+    function initializeSoundToggle() {
+      const soundToggle = document.getElementById('sound-toggle');
+      const hearFactBtn = document.getElementById('hear-fact');
+      
+      soundToggle.addEventListener('click', () => {
+        const isMuted = soundToggle.getAttribute('data-muted') === 'true';
+        soundToggle.setAttribute('data-muted', !isMuted);
+        soundToggle.querySelector('span').textContent = isMuted ? '🔊' : '🔇';
+      });
+      
+      hearFactBtn.addEventListener('click', () => {
+        if (soundToggle.getAttribute('data-muted') !== 'true') {
+          speakText(document.getElementById('fact-text').textContent);
+        }
+      });
+    }
+
+    // Text-to-speech function
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Show achievement
+    function showAchievement() {
+      const achievement = document.getElementById('achievement');
+      achievement.style.display = 'flex';
+      
+      setTimeout(() => {
+        achievement.style.display = 'none';
+      }, 3000);
+    }
+
+    // Launch button functionality
+    document.getElementById('launch-btn').addEventListener('click', function() {
+      alert('🚀 Congratulations! Your rocket is ready for launch! In a full implementation, this would transition to a launch simulation.');
+    });
+
+    // Help button functionality
+    document.getElementById('help-btn').addEventListener('click', function() {
+      alert('How to play:\n\n1. Drag rocket parts from the left panel to the assembly station on the right\n2. Place parts in the correct order from top to bottom\n3. Learn about each part as you drag it\n4. Answer quiz questions to test your knowledge\n5. Complete the rocket to unlock the launch!');
+    });
+  </script>
+</body>
+</html> -->
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RocketLab Pro - Interactive Space Education</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700;800&family=Orbitron:wght@400;700&family=Rajdhani:wght@500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --primary: #1a73e8;
+      --primary-dark: #0d47a1;
+      --secondary: #ff4081;
+      --accent: #00e5ff;
+      --dark-bg: #0a0e17;
+      --dark-card: #131a2a;
+      --light-bg: #f5f7fa;
+      --light-card: #ffffff;
+      --success: #00c853;
+      --warning: #ff9100;
+      --error: #ff1744;
+      --text-light: #333333;
+      --text-dark: #e3f2fd;
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+      --glow: 0 0 15px rgba(26, 115, 232, 0.5);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Exo 2', sans-serif;
+      background: linear-gradient(135deg, var(--dark-bg) 0%, #1a237e 100%);
+      color: var(--text-dark);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: var(--transition);
+    }
+
+    body.light-mode {
+      background: linear-gradient(135deg, var(--light-bg) 0%, #bbdefb 100%);
+      color: var(--text-light);
+    }
+
+    .stars {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: -1;
+    }
+
+    .star {
+      position: absolute;
+      background-color: white;
+      border-radius: 50%;
+      animation: twinkle 5s infinite;
+    }
+
+    @keyframes twinkle {
+      0%, 100% { opacity: 0.2; }
+      50% { opacity: 1; }
+    }
+
+    .container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 15px 0;
+      margin-bottom: 30px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    body.light-mode header {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-family: 'Orbitron', sans-serif;
+      font-size: 1.8rem;
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      font-size: 2.2rem;
+    }
+
+    .controls {
+      display: flex;
+      gap: 15px;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      border: none;
+      border-radius: 8px;
+      font-family: 'Exo 2', sans-serif;
+      font-weight: 600;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(26, 115, 232, 0.4);
+    }
+
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.1);
+      color: var(--text-dark);
+      backdrop-filter: blur(10px);
+    }
+
+    body.light-mode .btn-secondary {
+      background: rgba(0, 0, 0, 0.05);
+      color: var(--text-light);
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.2);
+      transform: translateY(-2px);
+    }
+
+    .game-area {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 30px;
+      margin-bottom: 30px;
+    }
+
+    @media (max-width: 1024px) {
+      .game-area {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .panel {
+      background: var(--dark-card);
+      border-radius: 16px;
+      padding: 25px;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    body.light-mode .panel {
+      background: var(--light-card);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+      padding-bottom: 15px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    body.light-mode .panel-header {
+      border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    .panel-title {
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--accent);
+    }
+
+    .parts-tray {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .parts-tray {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .part {
+      background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      cursor: grab;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+      border: 2px solid transparent;
+      position: relative;
+      overflow: hidden;
+    }
+
+    body.light-mode .part {
+      background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+      color: var(--text-light);
+    }
+
+    .part:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+      border-color: var(--accent);
+    }
+
+    .part.dragging {
+      transform: scale(1.05) rotate(-3deg);
+      box-shadow: 0 0 20px var(--accent);
+      z-index: 100;
+    }
+
+    .part-icon {
+      font-size: 2.5rem;
+      margin-bottom: 10px;
+    }
+
+    .part-name {
+      font-weight: 600;
+      margin-bottom: 5px;
+    }
+
+    .part-desc {
+      font-size: 0.85rem;
+      opacity: 0.8;
+    }
+
+    .rocket-stand {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 15px;
+      min-height: 600px;
+      position: relative;
+    }
+
+    .slot {
+      width: 180px;
+      height: 80px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px dashed rgba(255, 255, 255, 0.3);
+      border-radius: 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      transition: var(--transition);
+      position: relative;
+    }
+
+    body.light-mode .slot {
+      background: rgba(0, 0, 0, 0.03);
+      border: 2px dashed rgba(0, 0, 0, 0.2);
+    }
+
+    .slot-label {
+      font-size: 0.8rem;
+      opacity: 0.7;
+      margin-bottom: 5px;
+    }
+
+    .slot-content {
+      font-weight: 600;
+    }
+
+    .slot.highlight {
+      border-color: var(--accent);
+      background: rgba(0, 229, 255, 0.1);
+      box-shadow: 0 0 15px rgba(0, 229, 255, 0.3);
+    }
+
+    .slot.success {
+      border-color: var(--success);
+      background: rgba(0, 200, 83, 0.1);
+      animation: pop 0.5s;
+    }
+
+    .slot.error {
+      border-color: var(--error);
+      background: rgba(255, 23, 68, 0.1);
+      animation: shake 0.5s;
+    }
+
+    @keyframes pop {
+      0% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(-5px); }
+      25% { transform: translateX(5px); }
+      50% { transform: translateX(-5px); }
+      75% { transform: translateX(5px); }
+      100% { transform: translateX(0); }
+    }
+
+    /* Enhanced Rocket Preview */
+    .rocket-preview {
+      position: absolute;
+      right: 30px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 200px;
+      height: 500px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: var(--transition);
+    }
+
+    @media (max-width: 1200px) {
+      .rocket-preview {
+        position: relative;
+        right: auto;
+        top: auto;
+        transform: none;
+        width: 100%;
+        height: 300px;
+        margin-top: 30px;
+        flex-direction: row;
+        justify-content: center;
+      }
+    }
+
+    .rocket-part {
+      width: 120px;
+      height: 0;
+      transition: height 0.5s ease;
+      position: relative;
+      box-shadow: 0 0 10px rgba(0, 0, 0, 0.3);
+    }
+
+    .rocket-part.nose {
+      width: 80px;
+      border-radius: 50% 50% 0 0;
+      background: linear-gradient(90deg, #ffffff 0%, #cccccc 100%);
+      border: 2px solid #aaaaaa;
+      z-index: 5;
+    }
+
+    .rocket-part.payload {
+      background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+      border: 2px solid #1f618d;
+      z-index: 4;
+    }
+
+    .rocket-part.tank {
+      background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+      border: 2px solid #922b21;
+      z-index: 3;
+    }
+
+    .rocket-part.engine {
+      background: linear-gradient(90deg, #34495e 0%, #2c3e50 100%);
+      border: 2px solid #1c2833;
+      z-index: 2;
+    }
+
+    .rocket-part.fins {
+      width: 150px;
+      height: 0;
+      background: linear-gradient(90deg, #7f8c8d 0%, #95a5a6 100%);
+      border-radius: 0 0 10px 10px;
+      border: 2px solid #616a6b;
+      position: relative;
+      z-index: 1;
+    }
+
+    .rocket-part.fins::before, .rocket-part.fins::after {
+      content: '';
+      position: absolute;
+      width: 60px;
+      height: 40px;
+      background: inherit;
+      border-radius: 5px;
+      border: 2px solid #616a6b;
+    }
+
+    .rocket-part.fins::before {
+      top: -20px;
+      left: -50px;
+      transform: rotate(45deg);
+    }
+
+    .rocket-part.fins::after {
+      top: -20px;
+      right: -50px;
+      transform: rotate(-45deg);
+    }
+
+    .info-panel {
+      margin-top: 30px;
+    }
+
+    .fact-display {
+      background: rgba(0, 0, 0, 0.2);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      transition: var(--transition);
+    }
+
+    body.light-mode .fact-display {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .fact-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      color: var(--accent);
+    }
+
+    .fact-text {
+      line-height: 1.6;
+      margin-bottom: 10px;
+    }
+
+    .fact-source {
+      font-size: 0.85rem;
+      opacity: 0.7;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .quiz-panel {
+      background: linear-gradient(135deg, #1a237e 0%, #311b92 100%);
+      border-radius: 12px;
+      padding: 20px;
+      margin-top: 20px;
+    }
+
+    body.light-mode .quiz-panel {
+      background: linear-gradient(135deg, #e8eaf6 0%, #f3e5f5 100%);
+    }
+
+    .quiz-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 15px;
+      color: var(--accent);
+    }
+
+    .quiz-question {
+      font-weight: 600;
+      margin-bottom: 15px;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+
+    @media (max-width: 768px) {
+      .quiz-options {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .quiz-option {
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 12px;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: center;
+    }
+
+    body.light-mode .quiz-option {
+      background: rgba(0, 0, 0, 0.05);
+    }
+
+    .quiz-option:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .quiz-option.correct {
+      background: rgba(0, 200, 83, 0.3);
+      border: 1px solid var(--success);
+    }
+
+    .quiz-option.incorrect {
+      background: rgba(255, 23, 68, 0.3);
+      border: 1px solid var(--error);
+    }
+
+    .quiz-feedback {
+      padding: 10px;
+      border-radius: 8px;
+      margin-top: 10px;
+      font-weight: 600;
+      display: none;
+    }
+
+    .quiz-feedback.correct {
+      background: rgba(0, 200, 83, 0.2);
+      color: var(--success);
+      display: block;
+    }
+
+    .quiz-feedback.incorrect {
+      background: rgba(255, 23, 68, 0.2);
+      color: var(--error);
+      display: block;
+    }
+
+    .achievement {
+      position: fixed;
+      top: 100px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: linear-gradient(135deg, #ffd700 0%, #ffab00 100%);
+      color: #5d4037;
+      padding: 15px 25px;
+      border-radius: 50px;
+      box-shadow: 0 5px 25px rgba(255, 215, 0, 0.5);
+      z-index: 1000;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      animation: slideDown 0.5s, slideUp 0.5s 2.5s forwards;
+    }
+
+    @keyframes slideDown {
+      from { top: -100px; opacity: 0; }
+      to { top: 100px; opacity: 1; }
+    }
+
+    @keyframes slideUp {
+      from { top: 100px; opacity: 1; }
+      to { top: -100px; opacity: 0; }
+    }
+
+    .progress-bar {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 3px;
+      margin-top: 20px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary) 0%, var(--accent) 100%);
+      border-radius: 3px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    footer {
+      text-align: center;
+      padding: 20px 0;
+      margin-top: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      font-size: 0.9rem;
+      opacity: 0.7;
+    }
+
+    body.light-mode footer {
+      border-top: 1px solid rgba(0, 0, 0, 0.1);
+    }
+
+    /* Launch Sequence */
+    .launch-sequence {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: #000;
+      z-index: 2000;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: white;
+      font-family: 'Orbitron', monospace;
+    }
+
+    .launch-rocket {
+      width: 80px;
+      height: 200px;
+      position: relative;
+      margin-bottom: 50px;
+    }
+
+    .launch-rocket-body {
+      width: 80px;
+      height: 180px;
+      background: linear-gradient(90deg, #ffffff 0%, #cccccc 100%);
+      border-radius: 40px 40px 10px 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .launch-rocket-body::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 40px;
+      background: linear-gradient(90deg, #3498db 0%, #2980b9 100%);
+      border-radius: 40px 40px 0 0;
+    }
+
+    .launch-rocket-body::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: linear-gradient(90deg, #e74c3c 0%, #c0392b 100%);
+    }
+
+    .rocket-exhaust {
+      position: absolute;
+      bottom: -100px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 40px;
+      height: 100px;
+      background: linear-gradient(to top, #ff9500, #ff3b30, #ff9500);
+      border-radius: 0 0 20px 20px;
+      filter: blur(5px);
+      animation: exhaust 0.5s infinite alternate;
+    }
+
+    @keyframes exhaust {
+      0% { height: 100px; opacity: 0.8; }
+      100% { height: 150px; opacity: 1; }
+    }
+
+    .countdown {
+      font-size: 3rem;
+      margin-bottom: 20px;
+      text-shadow: 0 0 10px var(--accent);
+    }
+
+    .launch-status {
+      font-size: 1.2rem;
+      text-align: center;
+      margin-bottom: 30px;
+    }
+
+    .launch-complete {
+      display: none;
+      text-align: center;
+    }
+
+    .launch-complete h2 {
+      font-size: 2.5rem;
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+
+    .orbit-animation {
+      width: 300px;
+      height: 300px;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      border-radius: 50%;
+      position: relative;
+      margin: 30px auto;
+    }
+
+    .satellite {
+      width: 20px;
+      height: 20px;
+      background: var(--accent);
+      border-radius: 50%;
+      position: absolute;
+      top: 50%;
+      left: -10px;
+      transform: translateY(-50%);
+      animation: orbit 5s linear infinite;
+    }
+
+    @keyframes orbit {
+      0% { transform: translateY(-50%) rotate(0deg) translateX(150px) rotate(0deg); }
+      100% { transform: translateY(-50%) rotate(360deg) translateX(150px) rotate(-360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="stars" id="stars"></div>
+
+  <div class="container">
+    <header>
+      <a href="#" class="logo">
+        <span class="logo-icon">🚀</span>
+        <span>RocketLab Pro</span>
+      </a>
+      <div class="controls">
+        <button class="btn btn-secondary" id="sound-toggle">
+          <span>🔊</span> Sound
+        </button>
+        <button class="btn btn-secondary" id="theme-toggle">
+          <span>🌙</span> Theme
+        </button>
+        <button class="btn btn-primary" id="help-btn">
+          <span>❓</span> Help
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <div class="game-area">
+        <div class="panel parts-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Rocket Components</h2>
+            <div class="progress-indicator">0/5</div>
+          </div>
+          <div class="parts-tray" id="parts-tray">
+            <div class="part" draggable="true" data-part="nose">
+              <div class="part-icon">🔻</div>
+              <div class="part-name">Nose Cone</div>
+              <div class="part-desc">Aerodynamic tip</div>
+            </div>
+            <div class="part" draggable="true" data-part="payload">
+              <div class="part-icon">📦</div>
+              <div class="part-name">Payload Bay</div>
+              <div class="part-desc">Carries cargo</div>
+            </div>
+            <div class="part" draggable="true" data-part="tank">
+              <div class="part-icon">⛽</div>
+              <div class="part-name">Fuel Tank</div>
+              <div class="part-desc">Propellant storage</div>
+            </div>
+            <div class="part" draggable="true" data-part="engine">
+              <div class="part-icon">🔥</div>
+              <div class="part-name">Engine</div>
+              <div class="part-desc">Provides thrust</div>
+            </div>
+            <div class="part" draggable="true" data-part="fins">
+              <div class="part-icon">✈️</div>
+              <div class="part-name">Fins</div>
+              <div class="part-desc">Flight stability</div>
+            </div>
+          </div>
+
+          <div class="progress-bar">
+            <div class="progress-fill" id="progress-fill"></div>
+          </div>
+        </div>
+
+        <div class="panel assembly-panel">
+          <div class="panel-header">
+            <h2 class="panel-title">Assembly Station</h2>
+            <div class="hint">Drag parts in correct order</div>
+          </div>
+          <div class="rocket-stand" id="rocket-stand">
+            <div class="slot" data-accept="nose">
+              <div class="slot-label">TOP</div>
+              <div class="slot-content">Nose Cone</div>
+            </div>
+            <div class="slot" data-accept="payload">
+              <div class="slot-label">SECTION 2</div>
+              <div class="slot-content">Payload Bay</div>
+            </div>
+            <div class="slot" data-accept="tank">
+              <div class="slot-label">SECTION 3</div>
+              <div class="slot-content">Fuel Tank</div>
+            </div>
+            <div class="slot" data-accept="engine">
+              <div class="slot-label">SECTION 4</div>
+              <div class="slot-content">Engine</div>
+            </div>
+            <div class="slot" data-accept="fins">
+              <div class="slot-label">BOTTOM</div>
+              <div class="slot-content">Fins</div>
+            </div>
+
+            <div class="rocket-preview">
+              <div class="rocket-part nose" id="preview-nose"></div>
+              <div class="rocket-part payload" id="preview-payload"></div>
+              <div class="rocket-part tank" id="preview-tank"></div>
+              <div class="rocket-part engine" id="preview-engine"></div>
+              <div class="rocket-part fins" id="preview-fins"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-panel">
+        <div class="panel fact-display" id="fact-display">
+          <div class="fact-title">
+            <span>💡</span>
+            <h3>Rocket Science Insight</h3>
+          </div>
+          <p class="fact-text" id="fact-text">Drag a rocket component to this area to learn about its function and importance.</p>
+          <div class="fact-source" id="fact-source">
+            <span>📚</span>
+            <span>Source: RocketLab Pro Knowledge Base</span>
+          </div>
+          <button class="btn btn-secondary" id="hear-fact" style="margin-top: 15px;">
+            <span>🔊</span> Hear This Fact
+          </button>
+        </div>
+
+        <div class="panel quiz-panel" id="quiz-panel">
+          <div class="quiz-header">
+            <span>🧠</span>
+            <h3>ISRO Space Quiz</h3>
+          </div>
+          <p class="quiz-question" id="quiz-question">Where is ISRO's main rocket launching site located?</p>
+          <div class="quiz-options" id="quiz-options">
+            <div class="quiz-option" data-correct="true">Sriharikota</div>
+            <div class="quiz-option" data-correct="false">Bangalore</div>
+            <div class="quiz-option" data-correct="false">Thiruvananthapuram</div>
+            <div class="quiz-option" data-correct="false">Pune</div>
+          </div>
+          <div class="quiz-feedback" id="quiz-feedback"></div>
+        </div>
+      </div>
+
+      <div class="completion-area" style="text-align: center; margin-top: 30px;">
+        <button class="btn btn-primary" id="launch-btn" style="display: none; padding: 15px 40px; font-size: 1.2rem;">
+          <span>🚀</span> Launch Your Rocket!
+        </button>
+      </div>
+    </main>
+
+    <footer>
+      <p>Tip: The nose cone helps the rocket cut through air, reducing drag during ascent!</p>
+    </footer>
+  </div>
+
+  <div class="achievement" id="achievement" style="display: none;">
+    <span>🏆</span>
+    <span>Achievement Unlocked: Rocket Scientist!</span>
+  </div>
+
+  <!-- Launch Sequence -->
+  <div class="launch-sequence" id="launch-sequence">
+    <div class="countdown" id="countdown">10</div>
+    <div class="launch-status" id="launch-status">Initializing launch sequence...</div>
+    
+    <div class="launch-rocket">
+      <div class="launch-rocket-body" id="launch-rocket">
+        <div class="rocket-exhaust"></div>
+      </div>
+    </div>
+    
+    <div class="launch-complete" id="launch-complete">
+      <h2>Launch Successful! 🎉</h2>
+      <p>Your rocket has reached orbit and deployed its payload</p>
+      <div class="orbit-animation">
+        <div class="satellite"></div>
+      </div>
+      <button class="btn btn-primary" id="return-btn" style="margin-top: 20px;">
+        Return to Builder
+      </button>
+    </div>
+  </div>
+
+  <script>
+    // Create starfield background
+    function createStars() {
+      const starsContainer = document.getElementById('stars');
+      const starCount = 150;
+      
+      for (let i = 0; i < starCount; i++) {
+        const star = document.createElement('div');
+        star.classList.add('star');
+        
+        const size = Math.random() * 3;
+        star.style.width = `${size}px`;
+        star.style.height = `${size}px`;
+        
+        star.style.left = `${Math.random() * 100}%`;
+        star.style.top = `${Math.random() * 100}%`;
+        
+        star.style.animationDelay = `${Math.random() * 5}s`;
+        
+        starsContainer.appendChild(star);
+      }
+    }
+
+    // Initialize the app
+    document.addEventListener('DOMContentLoaded', function() {
+      createStars();
+      initializeDragAndDrop();
+      initializeQuiz();
+      initializeThemeToggle();
+      initializeSoundToggle();
+      updateProgress();
+      
+      // Show initial fact
+      showFact('intro');
+    });
+
+    // Rocket part facts
+    const facts = {
+      intro: {
+        text: "Each rocket part has a specific function. Drag components to the assembly station to learn more about their roles in rocket science.",
+        source: "RocketLab Pro Educational Content"
+      },
+      nose: {
+        text: "The nose cone reduces aerodynamic drag and protects the payload during ascent through the atmosphere. Its carefully designed shape is crucial for efficient flight.",
+        source: "NASA - Rocket Aerodynamics"
+      },
+      payload: {
+        text: "The payload bay carries satellites, scientific instruments, or supplies. ISRO's PSLV rocket has launched over 300 satellites for 33 countries!",
+        source: "ISRO - PSLV Missions"
+      },
+      tank: {
+        text: "The fuel tank stores propellants like liquid hydrogen, kerosene, or solid fuel. The tank's weight, strength, and insulation are critical to mission success.",
+        source: "NASA - Rocket Propulsion"
+      },
+      engine: {
+        text: "The rocket engine provides thrust by burning fuel and ejecting exhaust at high speed. ISRO's Vikas engine powers many Indian rockets including PSLV and GSLV.",
+        source: "ISRO - Vikas Engine"
+      },
+      fins: {
+        text: "Fins provide aerodynamic stability, helping the rocket fly straight by counteracting unwanted rotation. Without fins, rockets would tumble out of control.",
+        source: "NASA - Rocket Stability"
+      }
+    };
+
+    // Quiz questions
+    const quizQuestions = [
+      {
+        question: "Where is ISRO's main rocket launching site located?",
+        options: ["Sriharikota", "Bangalore", "Thiruvananthapuram", "Pune"],
+        correct: 0,
+        fact: "The Satish Dhawan Space Centre in Sriharikota, Andhra Pradesh, is ISRO's primary spaceport."
+      },
+      {
+        question: "Which ISRO mission first landed on the Moon's south pole?",
+        options: ["Chandrayaan-1", "Chandrayaan-2", "Chandrayaan-3", "Mangalyaan"],
+        correct: 2,
+        fact: "Chandrayaan-3 made India the first country to successfully soft-land near the lunar south pole in 2023."
+      },
+      {
+        question: "What does PSLV stand for?",
+        options: [
+          "Polar Satellite Launch Vehicle",
+          "Payload Satellite Launch Vehicle", 
+          "Passenger Satellite Launch Vehicle",
+          "Powerful Space Launch Vehicle"
+        ],
+        correct: 0,
+        fact: "PSLV is India's most reliable rocket, used for launching satellites into polar and geosynchronous orbits."
+      }
+    ];
+
+    let currentQuizIndex = 0;
+    let correctParts = 0;
+
+    // Drag and drop functionality
+    function initializeDragAndDrop() {
+      const parts = document.querySelectorAll('.part');
+      const slots = document.querySelectorAll('.slot');
+      
+      parts.forEach(part => {
+        part.addEventListener('dragstart', handleDragStart);
+        part.addEventListener('dragend', handleDragEnd);
+        part.addEventListener('click', () => showFact(part.dataset.part));
+      });
+      
+      slots.forEach(slot => {
+        slot.addEventListener('dragover', handleDragOver);
+        slot.addEventListener('dragenter', handleDragEnter);
+        slot.addEventListener('dragleave', handleDragLeave);
+        slot.addEventListener('drop', handleDrop);
+      });
+    }
+
+    function handleDragStart(e) {
+      this.classList.add('dragging');
+      e.dataTransfer.setData('text/plain', this.dataset.part);
+      showFact(this.dataset.part);
+    }
+
+    function handleDragEnd() {
+      this.classList.remove('dragging');
+      document.querySelectorAll('.slot').forEach(slot => {
+        slot.classList.remove('highlight');
+      });
+    }
+
+    function handleDragOver(e) {
+      e.preventDefault();
+    }
+
+    function handleDragEnter(e) {
+      e.preventDefault();
+      this.classList.add('highlight');
+    }
+
+    function handleDragLeave() {
+      this.classList.remove('highlight');
+    }
+
+    function handleDrop(e) {
+      e.preventDefault();
+      this.classList.remove('highlight');
+      
+      const partType = e.dataTransfer.getData('text/plain');
+      const acceptType = this.dataset.accept;
+      
+      if (partType === acceptType) {
+        // Correct part placed
+        this.classList.add('success');
+        this.querySelector('.slot-content').textContent = document.querySelector(`[data-part="${partType}"] .part-name`).textContent;
+        
+        // Update rocket preview with realistic heights
+        const previewPart = document.getElementById(`preview-${partType}`);
+        let height = 0;
+        switch(partType) {
+          case 'nose': height = 40; break;
+          case 'payload': height = 60; break;
+          case 'tank': height = 80; break;
+          case 'engine': height = 50; break;
+          case 'fins': height = 30; break;
+        }
+        previewPart.style.height = `${height}px`;
+        
+        // Mark part as used
+        document.querySelector(`[data-part="${partType}"]`).style.opacity = '0.5';
+        document.querySelector(`[data-part="${partType}"]`).draggable = false;
+        
+        correctParts++;
+        updateProgress();
+        
+        // Show achievement if all parts are placed
+        if (correctParts === 5) {
+          showAchievement();
+          document.getElementById('launch-btn').style.display = 'inline-flex';
+        }
+        
+        // Show next quiz question after a delay
+        setTimeout(() => {
+          if (correctParts < 5) {
+            nextQuizQuestion();
+          }
+        }, 1000);
+      } else {
+        // Incorrect part placed
+        this.classList.add('error');
+      }
+      
+      // Remove animation classes after animation completes
+      setTimeout(() => {
+        this.classList.remove('success', 'error');
+      }, 500);
+    }
+
+    // Update progress indicator
+    function updateProgress() {
+      const progressFill = document.getElementById('progress-fill');
+      const progressIndicator = document.querySelector('.progress-indicator');
+      
+      const progress = (correctParts / 5) * 100;
+      progressFill.style.width = `${progress}%`;
+      progressIndicator.textContent = `${correctParts}/5`;
+    }
+
+    // Show fact information
+    function showFact(part) {
+      const fact = facts[part];
+      if (fact) {
+        document.getElementById('fact-text').textContent = fact.text;
+        document.getElementById('fact-source').innerHTML = `<span>📚</span><span>Source: ${fact.source}</span>`;
+      }
+    }
+
+    // Initialize quiz
+    function initializeQuiz() {
+      loadQuizQuestion();
+      
+      // Add event listeners to quiz options
+      document.querySelectorAll('.quiz-option').forEach(option => {
+        option.addEventListener('click', handleQuizAnswer);
+      });
+    }
+
+    function loadQuizQuestion() {
+      const question = quizQuestions[currentQuizIndex];
+      document.getElementById('quiz-question').textContent = question.question;
+      
+      const optionsContainer = document.getElementById('quiz-options');
+      optionsContainer.innerHTML = '';
+      
+      question.options.forEach((option, index) => {
+        const optionElement = document.createElement('div');
+        optionElement.classList.add('quiz-option');
+        optionElement.textContent = option;
+        optionElement.dataset.index = index;
+        optionElement.addEventListener('click', handleQuizAnswer);
+        optionsContainer.appendChild(optionElement);
+      });
+      
+      document.getElementById('quiz-feedback').className = 'quiz-feedback';
+    }
+
+    function handleQuizAnswer(e) {
+      const selectedIndex = parseInt(e.currentTarget.dataset.index);
+      const question = quizQuestions[currentQuizIndex];
+      const feedback = document.getElementById('quiz-feedback');
+      
+      if (selectedIndex === question.correct) {
+        feedback.textContent = `✅ Correct! ${question.fact}`;
+        feedback.className = 'quiz-feedback correct';
+        e.currentTarget.classList.add('correct');
+      } else {
+        feedback.textContent = `❌ Incorrect. ${question.fact}`;
+        feedback.className = 'quiz-feedback incorrect';
+        e.currentTarget.classList.add('incorrect');
+        document.querySelectorAll('.quiz-option')[question.correct].classList.add('correct');
+      }
+      
+      // Disable further selections
+      document.querySelectorAll('.quiz-option').forEach(option => {
+        option.style.pointerEvents = 'none';
+      });
+      
+      // Move to next question after delay
+      setTimeout(() => {
+        currentQuizIndex = (currentQuizIndex + 1) % quizQuestions.length;
+        loadQuizQuestion();
+      }, 3000);
+    }
+
+    function nextQuizQuestion() {
+      currentQuizIndex = (currentQuizIndex + 1) % quizQuestions.length;
+      loadQuizQuestion();
+    }
+
+    // Theme toggle
+    function initializeThemeToggle() {
+      const themeToggle = document.getElementById('theme-toggle');
+      themeToggle.addEventListener('click', () => {
+        document.body.classList.toggle('light-mode');
+        themeToggle.querySelector('span').textContent = 
+          document.body.classList.contains('light-mode') ? '🌞' : '🌙';
+      });
+    }
+
+    // Sound toggle
+    function initializeSoundToggle() {
+      const soundToggle = document.getElementById('sound-toggle');
+      const hearFactBtn = document.getElementById('hear-fact');
+      
+      soundToggle.addEventListener('click', () => {
+        const isMuted = soundToggle.getAttribute('data-muted') === 'true';
+        soundToggle.setAttribute('data-muted', !isMuted);
+        soundToggle.querySelector('span').textContent = isMuted ? '🔊' : '🔇';
+      });
+      
+      hearFactBtn.addEventListener('click', () => {
+        if (soundToggle.getAttribute('data-muted') !== 'true') {
+          speakText(document.getElementById('fact-text').textContent);
+        }
+      });
+    }
+
+    // Text-to-speech function
+    function speakText(text) {
+      if ('speechSynthesis' in window) {
+        const utterance = new SpeechSynthesisUtterance(text);
+        utterance.rate = 0.9;
+        utterance.pitch = 1;
+        window.speechSynthesis.speak(utterance);
+      }
+    }
+
+    // Show achievement
+    function showAchievement() {
+      const achievement = document.getElementById('achievement');
+      achievement.style.display = 'flex';
+      
+      setTimeout(() => {
+        achievement.style.display = 'none';
+      }, 3000);
+    }
+
+    // Launch sequence functionality
+    document.getElementById('launch-btn').addEventListener('click', function() {
+      startLaunchSequence();
+    });
+
+    function startLaunchSequence() {
+      const launchSequence = document.getElementById('launch-sequence');
+      const countdown = document.getElementById('countdown');
+      const launchStatus = document.getElementById('launch-status');
+      const launchRocket = document.getElementById('launch-rocket');
+      
+      // Show launch sequence
+      launchSequence.style.display = 'flex';
+      
+      let count = 10;
+      countdown.textContent = count;
+      
+      const countdownInterval = setInterval(() => {
+        count--;
+        countdown.textContent = count;
+        
+        // Update status messages
+        if (count === 8) launchStatus.textContent = "Fuel systems: GO";
+        if (count === 6) launchStatus.textContent = "Navigation systems: GO";
+        if (count === 4) launchStatus.textContent = "Payload systems: GO";
+        if (count === 2) launchStatus.textContent = "All systems: GO";
+        if (count === 1) launchStatus.textContent = "Ignition sequence started";
+        
+        if (count <= 0) {
+          clearInterval(countdownInterval);
+          launchStatus.textContent = "LIFTOFF!";
+          countdown.style.display = 'none';
+          
+          // Animate rocket launch
+          animateRocketLaunch();
+        }
+      }, 1000);
+    }
+
+    function animateRocketLaunch() {
+      const launchRocket = document.getElementById('launch-rocket');
+      const launchStatus = document.getElementById('launch-status');
+      
+      // Rocket launch animation
+      let position = 0;
+      const rocketInterval = setInterval(() => {
+        position += 2;
+        launchRocket.style.transform = `translateY(-${position}px)`;
+        
+        if (position > 100) {
+          launchStatus.textContent = "Stage 1 separation complete";
+        }
+        
+        if (position > 200) {
+          launchStatus.textContent = "Stage 2 ignition";
+        }
+        
+        if (position > 400) {
+          clearInterval(rocketInterval);
+          launchStatus.style.display = 'none';
+          showLaunchComplete();
+        }
+      }, 50);
+    }
+
+    function showLaunchComplete() {
+      const launchComplete = document.getElementById('launch-complete');
+      launchComplete.style.display = 'block';
+      
+      // Add return button functionality
+      document.getElementById('return-btn').addEventListener('click', function() {
+        document.getElementById('launch-sequence').style.display = 'none';
+        resetGame();
+      });
+    }
+
+    function resetGame() {
+      // Reset all game state
+      correctParts = 0;
+      currentQuizIndex = 0;
+      
+      // Reset parts
+      document.querySelectorAll('.part').forEach(part => {
+        part.style.opacity = '1';
+        part.draggable = true;
+      });
+      
+      // Reset slots
+      document.querySelectorAll('.slot').forEach(slot => {
+        slot.querySelector('.slot-content').textContent = slot.dataset.accept === 'nose' ? 'Nose Cone' : 
+                                                         slot.dataset.accept === 'payload' ? 'Payload Bay' :
+                                                         slot.dataset.accept === 'tank' ? 'Fuel Tank' :
+                                                         slot.dataset.accept === 'engine' ? 'Engine' : 'Fins';
+      });
+      
+      // Reset rocket preview
+      document.querySelectorAll('.rocket-part').forEach(part => {
+        part.style.height = '0';
+      });
+      
+      // Reset progress
+      updateProgress();
+      document.getElementById('launch-btn').style.display = 'none';
+      
+      // Reset quiz
+      loadQuizQuestion();
+    }
+
+    // Help button functionality
+    document.getElementById('help-btn').addEventListener('click', function() {
+      alert('How to play:\n\n1. Drag rocket parts from the left panel to the assembly station on the right\n2. Place parts in the correct order from top to bottom\n3. Learn about each part as you drag it\n4. Answer quiz questions to test your knowledge\n5. Complete the rocket to unlock the launch!');
+    });
+  </script>
+</body>
+</html>

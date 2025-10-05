@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Test</title>
+    <style>
+        body {
+            background: #0b1026;
+            color: white;
+            font-family: Arial, sans-serif;
+            padding: 20px;
+            text-align: center;
+        }
+        video {
+            width: 100%;
+            max-width: 600px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+        .test-info {
+            background: #0f1430;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+    </style>
+</head>
+<body>
+    <header style="display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; background: rgba(15, 20, 48, 0.8); margin-bottom: 20px; border-bottom: 1px solid rgba(106, 224, 255, 0.2);">
+        <a href="index.html" style="color: #6ae0ff; text-decoration: none; font-weight: bold; display: flex; align-items: center; gap: 8px;" aria-label="Back to home">
+            ⬅️ Space Explorers
+        </a>
+        <div style="color: #6ae0ff; font-size: 14px;">Test • Video Playback</div>
+    </header>
+    
+    <h1>🎵 Planet Song Video Test</h1>
+    
+    <div class="test-info">
+        <h2>Testing Video Playback</h2>
+        <p>If you can see and play this video, then the file is working correctly!</p>
+    </div>
+    
+    <video controls>
+        <source src="videos/planet-song.mp4" type="video/mp4">
+        Your browser doesn't support video playback.
+    </video>
+    
+    <div class="test-info">
+        <h3>Instructions:</h3>
+        <ol style="text-align: left; max-width: 500px; margin: 0 auto;">
+            <li>Click the play button on the video above</li>
+            <li>If it plays, the video file is working!</li>
+            <li>If it doesn't play, check the browser console (F12) for errors</li>
+            <li>Try right-clicking the video and selecting "Open video in new tab"</li>
+        </ol>
+    </div>
+    
+    <div class="test-info">
+        <h3>Alternative Test:</h3>
+        <p>Try opening this direct link: <a href="videos/planet-song.mp4" style="color: #6ae0ff;">videos/planet-song.mp4</a></p>
+    </div>
+</body>
+</html>

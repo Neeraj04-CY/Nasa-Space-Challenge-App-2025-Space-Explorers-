@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Space Explorers - Learn by Play</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Fredoka:wght@400;600;700&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css" />
+    <meta name="description" content="Kid-friendly space learning games: build a rocket, learn atmosphere layers, and explore space with visuals and play." />
+</head>
+<body>
+    <!-- Cosmic Background Elements -->
+    <div class="cosmic-background">
+        <div class="nebula nebula-1"></div>
+        <div class="nebula nebula-2"></div>
+        <div class="shooting-stars">
+            <div class="shooting-star"></div>
+            <div class="shooting-star"></div>
+            <div class="shooting-star"></div>
+        </div>
+        <div class="floating-particles">
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+            <div class="particle"></div>
+        </div>
+    </div>
+    <header class="site-header" role="banner">
+        <h1 class="logo" aria-label="Space Explorers">
+            <span class="logo-icon">🚀</span>
+            <span class="logo-text">Space Explorers</span>
+            <div class="logo-glow"></div>
+        </h1>
+        <nav class="site-nav" aria-label="Main">
+            <a href="#games">🎮 Games</a>
+            <a href="#about">ℹ️ About</a>
+            <button id="sound-toggle" class="btn" aria-pressed="false" aria-label="Toggle sounds">🔈 Sound</button>
+        </nav>
+    </header>
+
+    <main id="main" class="container" tabindex="-1">
+        <section class="hero">
+            <div class="hero-text">
+                <h2 class="hero-title">
+                    <span class="title-line-1">Learn Space</span>
+                    <span class="title-line-2">by Playing</span>
+                    <div class="title-glow"></div>
+                </h2>
+                <p class="hero-description">Build rockets, discover atmosphere layers, and explore the cosmos with colorful visuals and mini-games. Embark on an interstellar journey of discovery!</p>
+                <div class="cta-row">
+                    <a class="btn primary pulse-animation" href="rocket.html">
+                        🚀 Build a Rocket
+                    </a>
+                    <a class="btn secondary" href="launch.html">
+                        🚀 RSEI Launch Simulator
+                    </a>
+                    <button class="btn" id="reset-btn" type="button">
+                        ✨ Start Fresh
+                    </button>
+                </div>
+            </div>
+            <div class="hero-art" aria-hidden="true">
+                <div class="solar-system">
+                    <div class="sun"></div>
+                    <div class="orbit orbit-1">
+                        <div class="planet planet-1"></div>
+                    </div>
+                    <div class="orbit orbit-2">
+                        <div class="planet planet-2"></div>
+                    </div>
+                    <div class="orbit orbit-3">
+                        <div class="planet planet-3"></div>
+                    </div>
+                </div>
+                <div class="cosmic-dust"></div>
+                <div class="space-station">🛰️</div>
+                <div class="floating-rocket">🚀</div>
+            </div>
+        </section>
+
+        <section id="games" class="games">
+            <h3 class="section-title">
+                🎮 Cosmic Mini-Games
+                <div class="title-stars">
+                    <span class="star">⭐</span>
+                    <span class="star">✨</span>
+                    <span class="star">⭐</span>
+                </div>
+            </h3>
+            <div class="card-grid">
+                <article class="card space-card">
+                    <div class="card-icon">🚀</div>
+                    <h4>Rocket Assembly</h4>
+                    <p>Drag and drop parts to assemble a rocket and learn what each piece does.</p>
+                    <a class="btn small" href="rocket.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <article class="card space-card">
+                    <div class="card-icon">🌌</div>
+                    <h4>RSEI Launch Calculator</h4>
+                    <p>Configure rocket parameters using the Rocket Success Enhancement Index and launch through atmosphere layers.</p>
+                    <a class="btn small" href="launch.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <article class="card space-card">
+                    <div class="card-icon">🪐</div>
+                    <h4>Planet Order</h4>
+                    <p>Arrange the planets from the Sun and learn quick facts.</p>
+                    <a class="btn small" href="planet.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <article class="card space-card">
+                    <div class="card-icon">🌙</div>
+                    <h4>Moon Phases</h4>
+                    <p>Match each Moon picture to its phase name with audio hints.</p>
+                    <a class="btn small" href="moon.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <!-- <article class="card space-card">
+                    <div class="card-icon">🛰️</div>
+                    <h4>NASA Mars Photo Quiz</h4>
+                    <p>Guess which rover took the photo, fetched live from NASA.</p>
+                    <a class="btn small" href="nasa.html">Play</a>
+                    <div class="card-glow"></div>
+                </article> -->
+                <article class="card space-card">
+                    <div class="card-icon">🌡️</div>
+                    <h4>Space Station Thermal Control</h4>
+                    <p>Mission controller: Balance temperature using real NASA space weather data.</p>
+                    <a class="btn small" href="thermal.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <article class="card space-card">
+                    <div class="card-icon">🕰️</div>
+                    <h4>Mars Clock (LMST)</h4>
+                    <p>Live Martian time with dynamic themes and daily rover activity reports.</p>
+                    <a class="btn small" href="mars-clock.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <article class="card space-card">
+                    <div class="card-icon">🌍</div>
+                    <h4>Spot the Station</h4>
+                    <p>3D Earth view with ISS tracking and satellite spotting mini-games.</p>
+                    <a class="btn small" href="spot-station.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <article class="card space-card">
+                    <div class="card-icon">🧠</div>
+                    <h4>Space Explorer Quiz</h4>
+                    <p>Test your space knowledge with real NASA images and learn amazing facts about satellites, planets, and space exploration.</p>
+                    <a class="btn small" href="quiz workspace/index.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+                <!-- <article class="card space-card">
+                    <div class="card-icon">❄️</div>
+                    <h4>Polar Ice Meltdown</h4>
+                    <p>Learn about climate change and polar ice caps with interactive environmental science.</p>
+                    <a class="btn small" href="meltdown.html">Play</a>
+                    <div class="card-glow"></div>
+                </article> -->
+                <article class="card space-card">
+                    <div class="card-icon">🌍</div>
+                    <h4>Meltdown Mission</h4>
+                    <p>Advanced climate simulation and environmental protection mission.</p>
+                    <a class="btn small" href="meltdownmission.html">Play</a>
+                    <div class="card-glow"></div>
+                </article>
+            </div>
+        </section>
+
+        <section id="about" class="about">
+            <h3 class="section-title">
+                ℹ️ About Our Mission
+                <div class="mission-badge">🌌</div>
+            </h3>
+            <div class="about-content">
+                <p class="about-description">Our mission is to help children build a strong foundation in space science and aerospace. Through interactive games, we introduce them to rockets, missions, and space organization's vision in a fun and engaging way.</p>
+                <div class="mission-stats">
+                    <div class="stat">
+                        <div class="stat-number">9</div>
+                        <div class="stat-label">Cosmic Games</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">∞</div>
+                        <div class="stat-label">Fun Adventures</div>
+                    </div>
+                    <div class="stat">
+                        <div class="stat-number">100%</div>
+                        <div class="stat-label">Educational</div>
+                    </div>
+                </div>
+                <div class="sticker-shelf" id="shelf">
+                    <span class="empty">Earn cosmic stickers by playing games!</span>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer class="site-footer" role="contentinfo">
+        <div class="footer-content">
+            <p>🌌 Made for curious minds exploring the cosmos ✨</p>
+            <div class="footer-planets">
+                <span class="footer-planet">🪐</span>
+                <span class="footer-planet">🌍</span>
+                <span class="footer-planet">🌙</span>
+            </div>
+        </div>
+    </footer>
+
+    <script src="scripts/main.js" defer></script>
+    <script>
+    (function(){
+      const reset = document.getElementById('reset-btn');
+      if (reset) {
+        reset.addEventListener('click', function(){
+          try { window.resetSpaceExplorers && window.resetSpaceExplorers(); } catch {}
+          location.href = 'index.html';
+        });
+      }
+      try {
+        const shelf = document.getElementById('shelf');
+        if (!shelf) return;
+        const stickers = JSON.parse(localStorage.getItem('space_explorers_stickers') || '[]');
+        shelf.innerHTML = '';
+        if (!stickers.length) {
+          const span = document.createElement('span');
+          span.className = 'empty';
+          span.textContent = 'Earn stickers by playing games!';
+          shelf.appendChild(span);
+          return;
+        }
+        const map = { rocket: '🚀', planet: '🪐', moon: '🌙', nasa: '🛰️', mission: '🌡️', mars: '🕐', station: '🛰️' };
+        stickers.forEach(key => { const d = document.createElement('div'); d.className = 'sticker'; d.textContent = map[key] || '⭐'; shelf.appendChild(d); });
+        const score = localStorage.getItem('space_explorers_score');
+        if (score) { const s = document.createElement('div'); s.className = 'score'; s.textContent = 'Total Stars: ' + score; shelf.appendChild(s); }
+      } catch {}
+    })();
+    </script>
+</body>
+</html>
+
+
